@@ -31,6 +31,7 @@ class ReminderSettings extends StatefulWidget {
 class _ReminderSettingsState extends State<ReminderSettings> {
   late final AppLifecycleListener _lifecycle;
   bool _allowed = true;
+  bool _canAlarm = true;
 
   @override
   void initState() {
@@ -49,7 +50,12 @@ class _ReminderSettingsState extends State<ReminderSettings> {
   Future<void> _check() async {
     try {
       final allowed = await phone.canRemind();
-      if (mounted) setState(() => _allowed = allowed);
+      final canRing = await phone.canAlarm();
+      if (!mounted) return;
+      setState(() {
+        _allowed = allowed;
+        _canAlarm = canRing;
+      });
     } catch (_) {
       // Leave it as it was. This is only a hint.
     }
@@ -66,6 +72,7 @@ class _ReminderSettingsState extends State<ReminderSettings> {
     setState(() => _allowed = allowed);
     if (allowed) {
       widget.onSave(changes);
+      if (changes.remindBefore.present) await _askToAlarm();
       return;
     }
     ScaffoldMessenger.of(context)
@@ -80,6 +87,16 @@ class _ReminderSettingsState extends State<ReminderSettings> {
           action: SnackBarAction(label: 'Buksan', onPressed: _openPhone),
         ),
       );
+  }
+
+  /// The alarm also works without this, but it may ring late.
+  Future<void> _askToAlarm() async {
+    try {
+      final canRing = await phone.askToAlarm();
+      if (mounted) setState(() => _canAlarm = canRing);
+    } catch (_) {
+      // The text below the alarm says what to do.
+    }
   }
 
   Future<void> _openPhone() async {
@@ -132,7 +149,7 @@ class _ReminderSettingsState extends State<ReminderSettings> {
         SwitchListTile(
           secondary: const RowIcon(Glyph.cutlery),
           title: const Text('Bago kumain'),
-          subtitle: const Text('Para may oras pang magluto'),
+          subtitle: const Text('Tutunog na parang alarm'),
           value: remindBefore != null,
           onChanged: (on) => on
               ? _turnOn(
@@ -196,23 +213,21 @@ class _ReminderSettingsState extends State<ReminderSettings> {
             'palitan ang oras',
             () => _changeListTime(listReminder),
           ),
-        if (isOn && !_allowed) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              'Naka-off ang notification sa phone, kaya hindi darating ang '
-              'paalala.',
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: TextButton(
-              onPressed: _openPhone,
-              child: const Text('Buksan ang settings ng phone'),
-            ),
-          ),
-        ] else if (isOn)
+        if (isOn && !_allowed)
+          ..._buildProblem(
+            'Naka-off ang notification sa phone, kaya hindi darating ang '
+                'paalala.',
+            'Buksan ang settings ng phone',
+            _openPhone,
+          )
+        else if (remindBefore != null && !_canAlarm)
+          ..._buildProblem(
+            'Puwedeng mahuli ang alarm o hindi lumabas sa buong screen. '
+                'Payagan ito sa settings ng phone.',
+            'Payagan ang alarm',
+            _askToAlarm,
+          )
+        else if (isOn && !_canAlarm)
           Padding(
             padding: const EdgeInsets.fromLTRB(76, 0, 16, 16),
             child: Text(
@@ -225,6 +240,24 @@ class _ReminderSettingsState extends State<ReminderSettings> {
       ],
     );
   }
+
+  List<Widget> _buildProblem(
+    String text,
+    String action,
+    VoidCallback onPressed,
+  ) => [
+    Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Text(
+        text,
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+    ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: TextButton(onPressed: onPressed, child: Text(action)),
+    ),
+  ];
 
   Widget _buildPill(String label, String action, VoidCallback onPressed) =>
       Padding(

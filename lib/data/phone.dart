@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -11,6 +12,12 @@ import 'database.dart';
 
 final _notifications = FlutterLocalNotificationsPlugin();
 final _reminderTaps = StreamController<void>.broadcast();
+
+const _quiet = AndroidNotificationDetails('paalala', 'Paalala');
+
+/// The channel in MealAlarms.kt, which rings the alarms.
+const _alarmChannel = 'alarm';
+const _alarms = MethodChannel('nay_ano_ulam/alarms');
 
 /// Things the phone does outside the app.
 class Phone {
@@ -55,6 +62,21 @@ class Phone {
   Future<bool> askToRemind() async =>
       await _android?.requestNotificationsPermission() ?? false;
 
+  Future<bool> _canBeOnTime() async =>
+      await _android?.canScheduleExactNotifications() ?? false;
+
+  /// False when an alarm may ring late, or cannot open on a locked phone.
+  Future<bool> canAlarm() async =>
+      await _canBeOnTime() &&
+      (await _alarms.invokeMethod<bool>('canFillScreen') ?? false);
+
+  /// Opens the phone's own screens for what is not allowed yet.
+  Future<bool> askToAlarm() async {
+    await _android?.requestExactAlarmsPermission();
+    await _android?.requestFullScreenIntentPermission();
+    return canAlarm();
+  }
+
   Future<void> openNotificationSettings() async {
     await _android?.openAppNotificationSettings();
   }
@@ -67,20 +89,37 @@ class Phone {
       ),
       onDidReceiveNotificationResponse: (_) => _reminderTaps.add(null),
     );
-    await _notifications.cancelAll();
-    for (final (:id, :time, :title, :body) in reminders) {
+    await _notifications.cancelAllPendingNotifications();
+    for (final shown in await _notifications.getActiveNotifications()) {
+      // Opening the app does not stop an alarm that is ringing.
+      if (shown.channelId != _alarmChannel) {
+        await _notifications.cancel(id: shown.id!);
+      }
+    }
+    final onTime = await _canBeOnTime();
+    for (final (:id, :time, :title, :body, :alarm) in reminders) {
+      if (alarm) continue;
       await _notifications.zonedSchedule(
         id: id,
         title: title,
         body: body,
         scheduledDate: tz.TZDateTime.from(time, tz.UTC),
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails('paalala', 'Paalala'),
-        ),
-        // Exact times need an extra permission.
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        notificationDetails: const NotificationDetails(android: _quiet),
+        androidScheduleMode: onTime
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
+    await _alarms.invokeMethod<void>('set', [
+      for (final (:id, :time, :title, :body, :alarm) in reminders)
+        if (alarm)
+          {
+            'id': id,
+            'time': time.millisecondsSinceEpoch,
+            'title': title,
+            'body': body,
+          },
+    ]);
   }
 }
 

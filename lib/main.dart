@@ -2,10 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/database.dart';
 import 'home_screen.dart';
+import 'reminders/alarm_screen.dart';
 import 'theme.dart';
 
 void main() {
   runApp(NayAnoUlamApp(database: AppDatabase()));
+}
+
+/// Started by AlarmActivity.kt when a meal alarm rings.
+@pragma('vm:entry-point')
+void alarmMain() {
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  runApp(AlarmApp(route: binding.platformDispatcher.defaultRouteName));
 }
 
 const appName = 'Nay, Ano Ulam?';

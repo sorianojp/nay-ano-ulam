@@ -62,6 +62,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (remind) {
       try {
         allowed = await phone.askToRemind();
+        // The alarm also works without this, but it may ring late.
+        if (allowed) await phone.askToAlarm();
       } catch (_) {
         // Said below, the same as a refusal.
       }
@@ -75,7 +77,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         messenger.showSnackBar(
           const SnackBar(
             content: Text(
-              'Naka-off pa ang paalala. Puwede itong buksan sa Settings.',
+              'Naka-off pa ang alarm. Puwede itong buksan sa Settings.',
             ),
           ),
         );
@@ -179,7 +181,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       _Step.reminders => [
         FilledButton(
           onPressed: _saving ? null : () => _finish(remind: true),
-          child: const Text('Oo, paalalahanan kami'),
+          child: const Text('Oo, mag-alarm'),
         ),
         _buildSecond(
           'Huwag muna',
@@ -264,7 +266,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final FamilySettings(:meals, :mealTimes) = widget.settings;
     return [
       TipCard((
-        title: 'Paalalahanan ko kayo?',
+        title: 'Gusto ninyo ng alarm?',
         body:
             '${lengthLabel(defaultRemindBefore)} bago kumain, para may oras '
             'pang magluto.',
@@ -292,7 +294,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       ),
       const SizedBox(height: 12),
       Text(
-        'Mapapalitan ang lahat ng ito sa Settings.',
+        'Kung magbukas ang settings ng phone, i-on ang alarm at bumalik '
+        'dito. Mapapalitan ang lahat ng ito sa Settings.',
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,

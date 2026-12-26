@@ -19,6 +19,7 @@ class ReminderKeeper {
   late final StreamSubscription<void> _changes;
   late final AppLifecycleListener _lifecycle;
   List<Reminder>? _last;
+  bool _couldAlarm = false;
   bool _running = false;
   bool _again = false;
   bool _disposed = false;
@@ -64,11 +65,17 @@ class ReminderKeeper {
           ),
           now: now,
         );
-        if (_disposed || listEquals(reminders, _last)) continue;
+        // The family may have just allowed this in the phone's settings.
+        final canRing = await phone.canAlarm();
+        if (_disposed ||
+            (canRing == _couldAlarm && listEquals(reminders, _last))) {
+          continue;
+        }
         // Forgotten first, so a failure is tried again the next time.
         _last = null;
         await phone.setReminders(reminders);
         _last = reminders;
+        _couldAlarm = canRing;
       } catch (_) {
         // Reminders are extra. The app must work without them.
       }

@@ -3,7 +3,14 @@ import '../data/day.dart';
 import '../data/meal_times.dart';
 
 /// One notification the phone shows later.
-typedef Reminder = ({int id, DateTime time, String title, String? body});
+/// An [alarm] rings until someone stops it.
+typedef Reminder = ({
+  int id,
+  DateTime time,
+  String title,
+  String? body,
+  bool alarm,
+});
 
 /// Reminders are set this many days ahead. They stop when nobody opens the app
 /// for that long, so they never nag a family that no longer uses it.
@@ -30,10 +37,22 @@ List<Reminder> buildReminders({
 
   final main = settings.mainMeals;
   final reminders = <Reminder>[];
-  void add(int id, DateTime day, int minutes, (String, String?) text) {
+  void add(
+    int id,
+    DateTime day,
+    int minutes,
+    (String, String?) text, {
+    bool alarm = false,
+  }) {
     final time = DateTime(day.year, day.month, day.day, 0, minutes);
     if (!time.isAfter(now)) return;
-    reminders.add((id: id, time: time, title: text.$1, body: text.$2));
+    reminders.add((
+      id: id,
+      time: time,
+      title: text.$1,
+      body: text.$2,
+      alarm: alarm,
+    ));
   }
 
   for (var i = 0; i < reminderDays; i++) {
@@ -55,6 +74,7 @@ List<Reminder> buildReminders({
                   'Wala pang napili para sa ${clockLabel(time)}.',
                 )
               : ('${meal.label} $when: $dish', 'Kainan: ${clockLabel(time)}.'),
+          alarm: true,
         );
       }
     }

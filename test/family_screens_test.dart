@@ -42,6 +42,11 @@ class FakePhone implements Phone {
   bool allowed = true;
   int asked = 0;
   int openedSettings = 0;
+  bool canRing = true;
+
+  /// What the family answers on the phone's own alarm screen.
+  bool allowsAlarm = true;
+  int askedAlarm = 0;
 
   @override
   Stream<void> get reminderTaps => taps.stream;
@@ -53,6 +58,15 @@ class FakePhone implements Phone {
   Future<bool> askToRemind() async {
     asked++;
     return allowed;
+  }
+
+  @override
+  Future<bool> canAlarm() async => canRing;
+
+  @override
+  Future<bool> askToAlarm() async {
+    askedAlarm++;
+    return canRing = canRing || allowsAlarm;
   }
 
   @override
@@ -180,9 +194,11 @@ void main() {
       expect(find.text('10:00 AM'), findsOneWidget);
       expect(find.text('${hapunan - 14}:00 PM'), findsOneWidget);
       expect(fake.asked, 0);
-      await tap(tester, find.text('Oo, paalalahanan kami'));
+      await tap(tester, find.text('Oo, mag-alarm'));
 
       expect(fake.asked, 1);
+      expect(fake.askedAlarm, 1);
+      expect(fake.reminders.every((r) => r.alarm), isTrue);
       expect(find.byType(BottomBar), findsOneWidget);
       final settings = await db.getSettings();
       expect(settings.welcomed, isTrue);
@@ -239,9 +255,10 @@ void main() {
     await open(tester, welcomed: false);
     fake.allowed = false;
     await skipToReminders(tester);
-    await tap(tester, find.text('Oo, paalalahanan kami'));
+    await tap(tester, find.text('Oo, mag-alarm'));
     expect(find.byType(BottomBar), findsOneWidget);
-    expect(find.textContaining('Naka-off pa ang paalala'), findsOneWidget);
+    expect(fake.askedAlarm, 0);
+    expect(find.textContaining('Naka-off pa ang alarm'), findsOneWidget);
     expect((await db.getSettings()).remindBefore, isNull);
   });
 
@@ -483,6 +500,45 @@ void main() {
     await tap(tester, reminder('Ilista ang niluto'));
     expect(fake.reminders, isEmpty);
     expect((await db.getSettings()).listReminder, isNull);
+  });
+
+  testWidgets('the alarm asks to ring on time, and says when it cannot', (
+    tester,
+  ) async {
+    await open(tester, textScale: 2);
+    fake
+      ..canRing = false
+      ..allowsAlarm = false;
+    await openSettings(tester);
+    final note = find.textContaining('Puwedeng mahuli ang alarm');
+    await tap(tester, reminder('Ilista ang niluto'));
+    // A quiet reminder does not need it.
+    expect(fake.askedAlarm, 0);
+    expect(fake.reminders.any((r) => r.alarm), isFalse);
+    expect(note, findsNothing);
+
+    await tap(tester, reminder('Bago kumain'));
+    expect(fake.askedAlarm, 1);
+    // It still rings, only maybe late.
+    expect(fake.reminders.any((r) => r.alarm), isTrue);
+    await tester.scrollUntilVisible(
+      find.text('Payagan ang alarm'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(note, findsOneWidget);
+
+    fake.allowsAlarm = true;
+    await tap(tester, find.text('Payagan ang alarm'));
+    expect(note, findsNothing);
+
+    // Coming back from the phone's screen sets the alarms again.
+    fake.reminders = const [];
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(fake.reminders, isNotEmpty);
   });
 
   testWidgets('sets when the family eats', (tester) async {
