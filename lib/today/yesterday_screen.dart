@@ -10,6 +10,7 @@ import '../widgets/group.dart';
 import '../widgets/line_icon.dart';
 import 'cooking_log.dart';
 import 'today_cards.dart';
+import '../words.dart';
 
 /// For the family that forgot to save what they cooked yesterday.
 class YesterdayScreen extends StatefulWidget {
@@ -39,15 +40,21 @@ class _YesterdayScreenState extends State<YesterdayScreen> with CookingLog {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const BarTitle('Niluto kahapon')),
+      appBar: AppBar(title: BarTitle(tr('Niluto kahapon', 'Yesterday'))),
       body: SafeArea(
         child: StreamBuilder(
           stream: _logs,
           builder: (context, logs) {
             if (logs.hasError) {
-              return const EmptyMessage(
-                title: 'Hindi mabuksan ang araw na ito',
-                body: 'Isara ang app at buksan ulit.',
+              return EmptyMessage(
+                title: tr(
+                  'Hindi mabuksan ang araw na ito',
+                  'Cannot open this day',
+                ),
+                body: tr(
+                  'Isara ang app at buksan ulit.',
+                  'Close the app and open it again.',
+                ),
               );
             }
             if (!logs.hasData) {
@@ -79,7 +86,9 @@ class _YesterdayScreenState extends State<YesterdayScreen> with CookingLog {
       ),
       children: [
         TipCard((
-          title: isDone ? 'Kumpleto na!' : 'Ano ang niluto ninyo?',
+          title: isDone
+              ? tr('Kumpleto na!', 'All done!')
+              : tr('Ano ang niluto ninyo?', 'What did you cook?'),
           body: dayLabel(widget.day),
           happy: isDone,
         )),
@@ -111,7 +120,7 @@ class _YesterdayScreenState extends State<YesterdayScreen> with CookingLog {
         leading: RowIcon(mealIcon(meal)),
         title: label,
         subtitle: Text(
-          'Ilista ang niluto',
+          tr('Ilista ang niluto', 'List what you cooked'),
           style: theme.textTheme.titleMedium?.copyWith(
             color: theme.colorScheme.primary,
           ),

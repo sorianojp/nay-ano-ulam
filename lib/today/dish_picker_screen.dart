@@ -12,6 +12,7 @@ import '../widgets/ingredient_filter.dart';
 import '../widgets/inset.dart';
 import '../widgets/line_icon.dart';
 import '../widgets/scroll_to_top.dart';
+import '../words.dart';
 
 typedef PickedDish = ({Dish dish, bool leftover});
 
@@ -110,9 +111,12 @@ class _DishPickerScreenState extends State<DishPickerScreen> {
   Widget _buildNotFound(List<Dish> all) {
     if (_favoritesOnly) {
       return EmptyMessage(
-        title: 'Walang nahanap',
-        body: 'Walang ganito sa mga paborito.',
-        actionLabel: 'Hanapin sa lahat',
+        title: tr('Walang nahanap', 'Nothing found'),
+        body: tr(
+          'Walang ganito sa mga paborito.',
+          'It is not in your favorites.',
+        ),
+        actionLabel: tr('Hanapin sa lahat', 'Search all dishes'),
         onAction: () => setState(() {
           _favoritesOnly = false;
           _ingredient = null;
@@ -121,23 +125,35 @@ class _DishPickerScreenState extends State<DishPickerScreen> {
     }
     if (_ingredient case final ingredient?) {
       return EmptyMessage(
-        title: 'Walang nahanap',
-        body: 'Walang ganito sa ${ingredient.label}.',
-        actionLabel: 'Hanapin sa lahat',
+        title: tr('Walang nahanap', 'Nothing found'),
+        body: tr(
+          'Walang ganito sa ${ingredient.label}.',
+          'It is not in ${ingredient.label}.',
+        ),
+        actionLabel: tr('Hanapin sa lahat', 'Search all dishes'),
         onAction: () => setState(() => _ingredient = null),
       );
     }
     final same = all.where((dish) => dish.nameKey == _query).firstOrNull;
     final canAdd = same == null && _query.isNotEmpty;
     return EmptyMessage(
-      title: 'Walang nahanap',
+      title: tr('Walang nahanap', 'Nothing found'),
       body: same == null
-          ? 'Wala pa ito sa listahan ninyo.'
+          ? tr('Wala pa ito sa listahan ninyo.', 'It is not on your list yet.')
           : same.hidden
-          ? 'Nakatago ang ${same.name}. Ibalik ito sa Mga ulam.'
-          : 'Nakalista na ang ${same.name}.',
+          ? tr(
+              'Nakatago ang ${same.name}. Ibalik ito sa Mga ulam.',
+              '${same.name} is hidden. Bring it back in Dishes.',
+            )
+          : tr(
+              'Nakalista na ang ${same.name}.',
+              '${same.name} is already listed.',
+            ),
       actionLabel: canAdd
-          ? 'Idagdag ang "${cleanDishName(_search.text)}"'
+          ? tr(
+              'Idagdag ang "${cleanDishName(_search.text)}"',
+              'Add "${cleanDishName(_search.text)}"',
+            )
           : null,
       onAction: canAdd ? _addDish : null,
     );
@@ -158,7 +174,7 @@ class _DishPickerScreenState extends State<DishPickerScreen> {
             child: Card(
               clipBehavior: Clip.antiAlias,
               child: SwitchListTile(
-                title: const Text('Tirang ulam lang ito'),
+                title: Text(tr('Tirang ulam lang ito', 'These are leftovers')),
                 value: _leftover,
                 onChanged: (on) => setState(() => _leftover = on),
               ),
@@ -216,7 +232,7 @@ class _DishPickerScreenState extends State<DishPickerScreen> {
                                       color: Theme.of(context)
                                           .colorScheme
                                           .tertiary,
-                                      semanticLabel: 'Paborito',
+                                      semanticLabel: tr('Paborito', 'Favorite'),
                                     )
                                   : null,
                               onTap: () => Navigator.of(context)

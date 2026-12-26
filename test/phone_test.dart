@@ -50,27 +50,42 @@ void main() {
   ];
 
   final time = DateTime.now().add(const Duration(hours: 1));
+  var look = (english: false, dark: null as bool?);
   Future<void> send() => const Phone().setReminders([
     (id: 1, time: time, title: 'Hapunan', body: 'Kainan', alarm: true),
     (id: 9, time: time, title: 'Ilista', body: null, alarm: false),
-  ]);
+  ], look);
 
   test('alarms ring by themselves, and the rest are notifications', () async {
     await send();
-    expect(sent('set').single, [
-      {
-        'id': 1,
-        'time': time.millisecondsSinceEpoch,
-        'title': 'Hapunan',
-        'body': 'Kainan',
-      },
-    ]);
+    expect(sent('set').single, {
+      'alarms': [
+        {
+          'id': 1,
+          'time': time.millisecondsSinceEpoch,
+          'title': 'Hapunan',
+          'body': 'Kainan',
+        },
+      ],
+      'english': false,
+      'dark': null,
+      'channel': 'Alarm bago kumain',
+      'stop': 'Itigil',
+    });
     final quiet = sent('zonedSchedule').single! as Map;
     expect(quiet['id'], 9);
     expect(
       (quiet['platformSpecifics'] as Map)['scheduleMode'],
       'exactAllowWhileIdle',
     );
+  });
+
+  test('the alarm gets the language and the colors of the app', () async {
+    look = (english: true, dark: true);
+    await send();
+    expect(sent('set').single, containsPair('english', true));
+    expect(sent('set').single, containsPair('dark', true));
+    expect(sent('set').single, containsPair('stop', 'Stop'));
   });
 
   test('an alarm that is ringing is not stopped', () async {

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/dish_types.dart';
 import 'dish_picture.dart';
 import 'line_icon.dart';
+import '../words.dart';
 
 /// A row of main ingredients, to find a dish without typing. Tapping the
 /// chosen one again shows all dishes.
@@ -36,7 +37,7 @@ class IngredientFilter extends StatelessWidget {
             if (onFavorites case final onFavorites?)
               PictureChoice(
                 picture: const _HeartPicture(),
-                label: 'Paborito',
+                label: tr('Paborito', 'Favorite'),
                 isChosen: favorites,
                 onTap: () => onFavorites(!favorites),
               ),

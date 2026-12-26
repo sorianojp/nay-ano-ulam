@@ -5,6 +5,7 @@ import '../data/dish_types.dart';
 import '../widgets/dish_picture.dart';
 import '../widgets/empty_message.dart';
 import '../widgets/section_title.dart';
+import '../words.dart';
 
 /// All dishes by meal, to tap the ones the family likes.
 class FavoritePicker extends StatefulWidget {
@@ -62,9 +63,12 @@ class _FavoritePickerState extends State<FavoritePicker> {
   Widget build(BuildContext context) {
     if (_failed) {
       return EmptyMessage(
-        title: 'Hindi mabuksan ang mga ulam',
-        body: 'May problema sa pagbukas ng listahan.',
-        actionLabel: 'Subukan ulit',
+        title: tr('Hindi mabuksan ang mga ulam', 'Cannot open the dishes'),
+        body: tr(
+          'May problema sa pagbukas ng listahan.',
+          'There was a problem opening the list.',
+        ),
+        actionLabel: tr('Subukan ulit', 'Try again'),
         onAction: _load,
       );
     }
@@ -80,10 +84,13 @@ class _FavoritePickerState extends State<FavoritePicker> {
       for (final dish in dishes)
         if (!dish.hidden) dish,
     ]..sort((a, b) => a.nameKey.compareTo(b.nameKey));
-    const groups = {
-      'Almusal': {Meal.almusal},
-      'Tanghalian at hapunan': {Meal.tanghalian, Meal.hapunan},
-      'Merienda': {Meal.merienda},
+    final groups = {
+      tr('Almusal', 'Breakfast'): {Meal.almusal},
+      tr('Tanghalian at hapunan', 'Lunch and dinner'): {
+        Meal.tanghalian,
+        Meal.hapunan,
+      },
+      tr('Merienda', 'Snack'): {Meal.merienda},
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

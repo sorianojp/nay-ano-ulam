@@ -10,6 +10,7 @@ import '../widgets/dish_picture.dart';
 import '../widgets/line_icon.dart';
 import '../widgets/meal_picker.dart';
 import 'pick_time.dart';
+import '../words.dart';
 
 const _beforeChoices = [30, 60, 120, 180];
 
@@ -79,12 +80,19 @@ class _ReminderSettingsState extends State<ReminderSettings> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: const Text(
-            'Hindi pinayagan ng phone ang paalala. Puwede itong payagan sa '
-            'settings ng phone.',
+          content: Text(
+            tr(
+              'Hindi pinayagan ng phone ang paalala. Puwede itong payagan sa '
+                  'settings ng phone.',
+              'The phone does not allow reminders. You can allow them in the '
+                  'phone settings.',
+            ),
           ),
           persist: false,
-          action: SnackBarAction(label: 'Buksan', onPressed: _openPhone),
+          action: SnackBarAction(
+            label: tr('Buksan', 'Open'),
+            onPressed: _openPhone,
+          ),
         ),
       );
   }
@@ -117,13 +125,19 @@ class _ReminderSettingsState extends State<ReminderSettings> {
   Future<void> _changeBefore(int minutes) async {
     final picked = await showChoiceSheet(
       context,
-      title: 'Gaano kaaga bago kumain?',
-      body: 'Isama ang oras ng pamamalengke at pagluluto.',
+      title: tr('Gaano kaaga bago kumain?', 'How long before the meal?'),
+      body: tr(
+        'Isama ang oras ng pamamalengke at pagluluto.',
+        'Include time for shopping and cooking.',
+      ),
       choices: {
         for (final minutes in _beforeChoices)
           minutes: minutes < 60
-              ? ('$minutes', 'minuto')
-              : ('${minutes ~/ 60}', 'oras'),
+              ? ('$minutes', tr('minuto', 'minutes'))
+              : (
+                  '${minutes ~/ 60}',
+                  minutes == 60 ? tr('oras', 'hour') : tr('oras', 'hours'),
+                ),
       },
       chosen: minutes,
     );
@@ -148,8 +162,8 @@ class _ReminderSettingsState extends State<ReminderSettings> {
       children: [
         SwitchListTile(
           secondary: const RowIcon(Glyph.cutlery),
-          title: const Text('Bago kumain'),
-          subtitle: const Text('Tutunog na parang alarm'),
+          title: Text(tr('Bago kumain', 'Before meals')),
+          subtitle: Text(tr('Tutunog na parang alarm', 'Rings like an alarm')),
           value: remindBefore != null,
           onChanged: (on) => on
               ? _turnOn(
@@ -163,8 +177,11 @@ class _ReminderSettingsState extends State<ReminderSettings> {
         ),
         if (remindBefore != null) ...[
           _buildPill(
-            '${lengthLabel(remindBefore)} bago kumain',
-            'palitan kung gaano kaaga',
+            tr(
+              '${lengthLabel(remindBefore)} bago kumain',
+              '${lengthLabel(remindBefore)} before',
+            ),
+            tr('palitan kung gaano kaaga', 'change how early'),
             () => _changeBefore(remindBefore),
           ),
           Padding(
@@ -194,8 +211,10 @@ class _ReminderSettingsState extends State<ReminderSettings> {
         const Divider(indent: 76, endIndent: 16),
         SwitchListTile(
           secondary: const RowIcon(Glyph.listed),
-          title: const Text('Ilista ang niluto'),
-          subtitle: const Text('Kung hindi pa nakalista'),
+          title: Text(tr('Ilista ang niluto', 'List what you cooked')),
+          subtitle: Text(
+            tr('Kung hindi pa nakalista', 'If it is not listed yet'),
+          ),
           value: listReminder != null,
           onChanged: (on) => on
               ? _turnOn(
@@ -210,28 +229,38 @@ class _ReminderSettingsState extends State<ReminderSettings> {
         if (listReminder != null)
           _buildPill(
             clockLabel(listReminder),
-            'palitan ang oras',
+            tr('palitan ang oras', 'change the time'),
             () => _changeListTime(listReminder),
           ),
         if (isOn && !_allowed)
           ..._buildProblem(
-            'Naka-off ang notification sa phone, kaya hindi darating ang '
-                'paalala.',
-            'Buksan ang settings ng phone',
+            tr(
+              'Naka-off ang notification sa phone, kaya hindi darating ang '
+                  'paalala.',
+              'Notifications are off on this phone, so reminders will not come.',
+            ),
+            tr('Buksan ang settings ng phone', 'Open the phone settings'),
             _openPhone,
           )
         else if (remindBefore != null && !_canAlarm)
           ..._buildProblem(
-            'Puwedeng mahuli ang alarm o hindi lumabas sa buong screen. '
-                'Payagan ito sa settings ng phone.',
-            'Payagan ang alarm',
+            tr(
+              'Puwedeng mahuli ang alarm o hindi lumabas sa buong screen. '
+                  'Payagan ito sa settings ng phone.',
+              'The alarm may be late or may not fill the screen. Allow it in the '
+                  'phone settings.',
+            ),
+            tr('Payagan ang alarm', 'Allow the alarm'),
             _askToAlarm,
           )
         else if (isOn && !_canAlarm)
           Padding(
             padding: const EdgeInsets.fromLTRB(76, 0, 16, 16),
             child: Text(
-              'Puwedeng mahuli ang dating nang mga isang oras.',
+              tr(
+                'Puwedeng mahuli ang dating nang mga isang oras.',
+                'It may come about an hour late.',
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

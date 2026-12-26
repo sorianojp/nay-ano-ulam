@@ -2,6 +2,7 @@ import '../data/database.dart';
 import '../data/day.dart';
 import '../data/dish_types.dart';
 import '../today/tip.dart';
+import '../words.dart';
 
 /// A dish not cooked for more than this many days is listed as "not lately".
 const notLatelyDays = 14;
@@ -72,14 +73,24 @@ Tip monthTip(CookingReport report) {
   ];
   return (
     title: report.timesCooked == 1
-        ? 'Isang beses kayong nagluto!'
-        : '${report.timesCooked} beses kayong nagluto!',
+        ? tr('Isang beses kayong nagluto!', 'You cooked once!')
+        : tr(
+            '${report.timesCooked} beses kayong nagluto!',
+            'You cooked ${report.timesCooked} times!',
+          ),
     body: most > 1 && top.length <= 2
-        ? 'Pinakamadalas: ${top.join(' at ')}, '
-              '${top.length > 1 ? 'tig-' : ''}$most beses.'
+        ? tr(
+            'Pinakamadalas: ${top.join(' at ')}, '
+                '${top.length > 1 ? 'tig-' : ''}$most beses.',
+            'Most often: ${top.join(' and ')}, $most times'
+                '${top.length > 1 ? ' each' : ''}.',
+          )
         : report.timesCooked > 2
-        ? 'Iba-iba ang ulam ninyo.'
-        : 'Nasa kalendaryo ang mga niluto ninyo.',
+        ? tr('Iba-iba ang ulam ninyo.', 'You cooked many different dishes.')
+        : tr(
+            'Nasa kalendaryo ang mga niluto ninyo.',
+            'What you cooked is on the calendar.',
+          ),
     happy: true,
   );
 }

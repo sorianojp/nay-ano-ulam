@@ -13,6 +13,7 @@ import 'welcome/welcome_screen.dart';
 import 'widgets/bottom_bar.dart';
 import 'widgets/empty_message.dart';
 import 'widgets/line_icon.dart';
+import 'words.dart';
 
 /// Shows the first-open screens once, then the tabs of the app.
 class HomeScreen extends StatefulWidget {
@@ -37,10 +38,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final _opened = {0};
   final _scrolls = List.generate(_tabs.length, (_) => ScrollController());
 
-  static const List<BottomTab> _tabs = [
-    (icon: Glyph.cutlery, label: 'Ngayon'),
-    (icon: Glyph.calendar, label: 'Plano'),
-    (icon: Glyph.bowl, label: 'Mga ulam'),
+  static List<BottomTab> get _tabs => [
+    (icon: Glyph.cutlery, label: tr('Ngayon', 'Today')),
+    (icon: Glyph.calendar, label: tr('Plano', 'Plan')),
+    (icon: Glyph.bowl, label: tr('Mga ulam', 'Dishes')),
     (icon: Glyph.bars, label: 'Report'),
   ];
 
@@ -95,11 +96,14 @@ class _HomeScreenState extends State<HomeScreen> {
       stream: _settings,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Scaffold(
+          return Scaffold(
             body: Center(
               child: EmptyMessage(
-                title: 'Hindi mabuksan ang app',
-                body: 'Isara ang app at buksan ulit.',
+                title: tr('Hindi mabuksan ang app', 'Cannot open the app'),
+                body: tr(
+                  'Isara ang app at buksan ulit.',
+                  'Close the app and open it again.',
+                ),
               ),
             ),
           );

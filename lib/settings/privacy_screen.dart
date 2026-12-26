@@ -1,45 +1,75 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/bar_title.dart';
+import '../words.dart';
 
 /// Google Play needs this inside the app too. docs/index.html says the same, so
 /// change both together.
-const _parts = [
+List<(String, String)> get _parts => [
   (
-    'Walang kinokolektang data',
-    'Walang account, ads o tracking ang app. Hindi ito kumokonekta sa '
-        'internet, kaya walang napupunta sa gumawa ng app.',
+    tr('Walang kinokolektang data', 'We do not collect data'),
+    tr(
+      'Walang account, ads o tracking ang app. Hindi ito kumokonekta sa '
+          'internet, kaya walang napupunta sa gumawa ng app.',
+      'The app has no accounts, ads or tracking. It does not connect to '
+          'the internet, so nothing is sent to the developer.',
+    ),
   ),
   (
-    'Ano ang nasa phone',
-    'Ang mga ulam, plano, boto, naitalang luto at settings ninyo. Naka-save '
-        'lang ang mga ito sa phone na ito.',
+    tr('Ano ang nasa phone', 'What stays on your phone'),
+    tr(
+      'Ang mga ulam, plano, boto, naitalang luto at settings ninyo. Naka-save '
+          'lang ang mga ito sa phone na ito.',
+      'Your dishes, meal plans, family votes, cooking records and '
+          'settings. The app saves them only on this phone.',
+    ),
   ),
   (
-    'Kapag kayo ang nagpadala',
-    'Kapag ipinadala ninyo ang botohan o nag-save kayo ng backup, kayo ang '
-        'pipili kung saan ito mapupunta, tulad ng Messenger o Google Drive. '
-        'Ang privacy policy na ng app na iyon ang masusunod.',
+    tr('Kapag kayo ang nagpadala', 'When you choose to share'),
+    tr(
+      'Kapag ipinadala ninyo ang botohan o nag-save kayo ng backup, kayo ang '
+          'pipili kung saan ito mapupunta, tulad ng Messenger o Google Drive. '
+          'Ang privacy policy na ng app na iyon ang masusunod.',
+      'When you send a family vote or save a backup file, you choose '
+          'where it goes, such as Messenger or Google Drive. The privacy '
+          'policy of that app or service then applies.',
+    ),
   ),
   (
-    'Backup ng Android',
-    'Kung naka-on ang backup sa settings ng phone, puwedeng i-save ng Android '
-        'ang laman ng app sa sarili ninyong Google account. Hindi ito '
-        'nakikita ng gumawa ng app.',
+    tr('Backup ng Android', 'Android backup'),
+    tr(
+      'Kung naka-on ang backup sa settings ng phone, puwedeng i-save ng Android '
+          'ang laman ng app sa sarili ninyong Google account. Hindi ito '
+          'nakikita ng gumawa ng app.',
+      'If backup is turned on in the phone settings, Android may save '
+          'the app data to your own Google account. The developer cannot see '
+          'it.',
+    ),
   ),
   (
-    'Mga pahintulot',
-    'Notification at alarm lang ang hinihingi ng app, para sa paalala bago '
-        'kumain. Puwede itong patayin sa Settings.',
+    tr('Mga pahintulot', 'Permissions'),
+    tr(
+      'Notification at alarm lang ang hinihingi ng app, para sa paalala bago '
+          'kumain. Puwede itong patayin sa Settings.',
+      'The app asks only to show notifications and alarms, to remind you '
+          'before meals. You can turn them off in Settings.',
+    ),
   ),
   (
-    'Pagbura ng data',
-    'I-uninstall ang app, o burahin ang data nito sa settings ng phone. Kayo '
-        'ang magbubura ng mga backup na kayo ang nag-save.',
+    tr('Pagbura ng data', 'Deleting your data'),
+    tr(
+      'I-uninstall ang app, o burahin ang data nito sa settings ng phone. Kayo '
+          'ang magbubura ng mga backup na kayo ang nag-save.',
+      'Uninstall the app, or clear its data in the phone settings. '
+          'Delete any backup files you saved yourself.',
+    ),
   ),
   (
-    'May tanong?',
-    'Nasa page ng app sa Google Play ang email para sa mga tanong.',
+    tr('May tanong?', 'Questions?'),
+    tr(
+      'Nasa page ng app sa Google Play ang email para sa mga tanong.',
+      'The email for questions is on the Google Play page of the app.',
+    ),
   ),
 ];
 
@@ -76,7 +106,10 @@ class PrivacyScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Nay, Ano Ulam? • Disyembre 27, 2026',
+              tr(
+                'Nay, Ano Ulam? • Disyembre 27, 2026',
+                'Nay, Ano Ulam? • December 27, 2026',
+              ),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,

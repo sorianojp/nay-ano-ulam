@@ -14,6 +14,14 @@ import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** Words and colors the family chose. [dark] is null when it follows the phone. */
+data class AlarmLook(
+    val english: Boolean,
+    val dark: Boolean?,
+    val channel: String,
+    val stop: String,
+)
+
 data class MealAlarm(val id: Int, val time: Long, val title: String, val body: String?)
 
 /** Sets the alarms before each meal, and rings them. */
@@ -34,10 +42,10 @@ object MealAlarms {
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
     /** Forgets the alarms from before and sets these. */
-    fun replace(context: Context, alarms: List<MealAlarm>) {
+    fun replace(context: Context, alarms: List<MealAlarm>, look: AlarmLook) {
         val manager = context.getSystemService(AlarmManager::class.java)
         for (old in read(context)) manager.cancel(ringIntent(context, old))
-        save(context, alarms)
+        save(context, alarms, look)
         schedule(context)
     }
 
@@ -63,6 +71,7 @@ object MealAlarms {
      */
     fun ring(context: Context, title: String, body: String?) {
         val manager = context.getSystemService(NotificationManager::class.java)
+        val look = look(context)
         val sound = Settings.System.DEFAULT_ALARM_ALERT_URI
         val asAlarm = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
@@ -70,7 +79,7 @@ object MealAlarms {
             .build()
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Alarm bago kumain", NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel(CHANNEL, look.channel, NotificationManager.IMPORTANCE_HIGH)
                     .apply {
                         setSound(sound, asAlarm)
                         enableVibration(true)
@@ -110,7 +119,7 @@ object MealAlarms {
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(context, R.drawable.ic_notification),
-                    "Itigil",
+                    look.stop,
                     stop,
                 ).build(),
             )
@@ -143,7 +152,7 @@ object MealAlarms {
     private fun saved(context: Context) =
         context.getSharedPreferences("meal_alarms", Context.MODE_PRIVATE)
 
-    private fun save(context: Context, alarms: List<MealAlarm>) {
+    private fun save(context: Context, alarms: List<MealAlarm>, look: AlarmLook) {
         val list = JSONArray()
         for (alarm in alarms) {
             list.put(
@@ -154,7 +163,22 @@ object MealAlarms {
                     .putOpt(BODY, alarm.body),
             )
         }
-        saved(context).edit().putString("alarms", list.toString()).apply()
+        saved(context).edit()
+            .putString("alarms", list.toString())
+            .putBoolean("english", look.english)
+            .putString("dark", look.dark?.toString())
+            .putString("channel", look.channel)
+            .putString("stop", look.stop)
+            .apply()
+    }
+
+    fun look(context: Context) = with(saved(context)) {
+        AlarmLook(
+            english = getBoolean("english", false),
+            dark = getString("dark", null)?.toBoolean(),
+            channel = getString("channel", null) ?: "Alarm bago kumain",
+            stop = getString("stop", null) ?: "Itigil",
+        )
     }
 
     private fun read(context: Context): List<MealAlarm> {

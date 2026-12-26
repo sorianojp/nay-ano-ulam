@@ -7,6 +7,7 @@ import '../data/meal_times.dart';
 import '../widgets/dish_picture.dart';
 import '../widgets/group.dart';
 import 'pick_time.dart';
+import '../words.dart';
 
 /// Which meals the family plans at home, and when they eat.
 class MealSettings extends StatefulWidget {
@@ -36,7 +37,9 @@ class _MealSettingsState extends State<MealSettings> {
       leading: RowIcon(mealIcon(meal)),
       title: Text(meal.label),
       subtitle: Text(
-        isOn ? clockLabel(settings.mealTimes[meal]!) : 'Hindi pinaplano',
+        isOn
+            ? clockLabel(settings.mealTimes[meal]!)
+            : tr('Hindi pinaplano', 'Not planned'),
         style: isOn
             ? theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.primary,
@@ -45,7 +48,7 @@ class _MealSettingsState extends State<MealSettings> {
       ),
       onTap: isOn ? () => _changeTime(meal) : null,
       trailing: Semantics(
-        label: 'Pinaplano ang $name',
+        label: tr('Pinaplano ang $name', 'Plan $name'),
         child: Switch(
           value: isOn,
           onChanged: isLast
@@ -68,7 +71,10 @@ class _MealSettingsState extends State<MealSettings> {
     final minutes = await pickTime(
       context,
       widget.settings.mealTimes[meal]!,
-      title: 'Anong oras ang ${meal.label.toLowerCase()}?',
+      title: tr(
+        'Anong oras ang ${meal.label.toLowerCase()}?',
+        'What time is ${meal.label.toLowerCase()}?',
+      ),
     );
     if (minutes == null || !mounted) return;
     final settings = widget.settings;
@@ -84,17 +90,27 @@ class _MealSettingsState extends State<MealSettings> {
       );
       if (listTime != null) {
         _say(
-          'Inilipat din sa ${clockLabel(listTime)} ang paalalang ilista ang '
-          'niluto.',
+          tr(
+            'Inilipat din sa ${clockLabel(listTime)} ang paalalang ilista ang '
+                'niluto.',
+            'The reminder to list what you cooked also moved to '
+                '${clockLabel(listTime)}.',
+          ),
         );
       }
       return;
     }
-    final order = clash.index < meal.index ? 'mas huli' : 'mas maaga';
+    final order = clash.index < meal.index
+        ? tr('mas huli', 'later')
+        : tr('mas maaga', 'earlier');
     _say(
-      'Dapat $order ang ${meal.label.toLowerCase()} kaysa sa '
-      '${clash.label.toLowerCase()} '
-      '(${clockLabel(settings.mealTimes[clash]!)}).',
+      tr(
+        'Dapat $order ang ${meal.label.toLowerCase()} kaysa sa '
+            '${clash.label.toLowerCase()} '
+            '(${clockLabel(settings.mealTimes[clash]!)}).',
+        '${meal.label} must be $order than ${clash.label.toLowerCase()} '
+            '(${clockLabel(settings.mealTimes[clash]!)}).',
+      ),
     );
   }
 

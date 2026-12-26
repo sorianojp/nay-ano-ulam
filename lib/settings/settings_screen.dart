@@ -15,6 +15,7 @@ import 'favorites_screen.dart';
 import 'meal_settings.dart';
 import 'privacy_screen.dart';
 import 'reminder_settings.dart';
+import '../words.dart';
 
 const _dayChoices = [3, 5, 7, 10, 14];
 
@@ -37,9 +38,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _chooseDays(int chosen) async {
     final days = await showChoiceSheet(
       context,
-      title: 'Ilang araw bago ulitin?',
-      body: 'Hindi muna isa-suggest ang ulam na kaluluto lang.',
-      choices: {for (final days in _dayChoices) days: ('$days', 'araw')},
+      title: tr('Ilang araw bago ulitin?', 'Repeat after how many days?'),
+      body: tr(
+        'Hindi muna isa-suggest ang ulam na kaluluto lang.',
+        'The app will not suggest a dish you just cooked.',
+      ),
+      choices: {
+        for (final days in _dayChoices) days: ('$days', tr('araw', 'days')),
+      },
       chosen: chosen,
     );
     if (days != null) _save(SettingsCompanion(daysBeforeRepeat: Value(days)));
@@ -62,9 +68,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           stream: _settings,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return const EmptyMessage(
-                title: 'Hindi mabuksan ang settings',
-                body: 'Isara ang app at buksan ulit.',
+              return EmptyMessage(
+                title: tr(
+                  'Hindi mabuksan ang settings',
+                  'Cannot open the settings',
+                ),
+                body: tr(
+                  'Isara ang app at buksan ulit.',
+                  'Close the app and open it again.',
+                ),
               );
             }
             final settings = snapshot.data;
@@ -82,32 +94,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        const Inset(child: SectionTitle('Mga kainan sa bahay', top: 8)),
+        Inset(
+          child: SectionTitle(
+            tr('Itsura at wika', 'Look and language'),
+            top: 8,
+          ),
+        ),
+        Inset(child: _buildLook(settings)),
+        Inset(child: SectionTitle(tr('Mga kainan sa bahay', 'Meals at home'))),
         Inset(
           child: MealSettings(settings: settings, onSave: _save),
         ),
-        const Inset(child: SectionTitle('Pag-suggest')),
+        Inset(child: SectionTitle(tr('Pag-suggest', 'Suggestions'))),
         Inset(
           child: Group(
             children: [
               _buildRow(
                 Glyph.calendar,
-                'Pag-ulit ng ulam',
-                'Pagkatapos ng ${settings.daysBeforeRepeat} araw',
+                tr('Pag-ulit ng ulam', 'Repeating a dish'),
+                tr(
+                  'Pagkatapos ng ${settings.daysBeforeRepeat} araw',
+                  'After ${settings.daysBeforeRepeat} days',
+                ),
                 () => _chooseDays(settings.daysBeforeRepeat),
                 opens: true,
               ),
               _buildRow(
                 Glyph.heart,
-                'Mga paborito',
-                'Mas madalas silang isa-suggest',
+                tr('Mga paborito', 'Favorites'),
+                tr('Mas madalas silang isa-suggest', 'Suggested more often'),
                 () => _openFavorites(settings),
                 opens: true,
               ),
             ],
           ),
         ),
-        const Inset(child: SectionTitle('Paalala araw-araw')),
+        Inset(child: SectionTitle(tr('Paalala araw-araw', 'Daily reminders'))),
         Inset(
           child: Card(
             clipBehavior: Clip.antiAlias,
@@ -120,27 +142,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               _buildRow(
                 Glyph.save,
-                'Mag-save ng backup',
-                'Itabi sa Google Drive para hindi mawala',
+                tr('Mag-save ng backup', 'Save a backup'),
+                tr(
+                  'Itabi sa Google Drive para hindi mawala',
+                  'Keep it safe in Google Drive',
+                ),
                 () => saveBackup(context, widget.database, widget.now()),
               ),
               _buildRow(
                 Glyph.folder,
-                'Buksan ang backup',
-                'Papalitan nito ang laman ng app',
+                tr('Buksan ang backup', 'Open a backup'),
+                tr(
+                  'Papalitan nito ang laman ng app',
+                  'It replaces everything in the app',
+                ),
                 () => openBackup(context, widget.database, widget.now()),
               ),
             ],
           ),
         ),
-        const Inset(child: SectionTitle('Tungkol sa app')),
+        Inset(child: SectionTitle(tr('Tungkol sa app', 'About the app'))),
         Inset(
           child: Group(
             children: [
               _buildRow(
                 Glyph.lock,
                 'Privacy policy',
-                'Nasa phone lang ang data ninyo',
+                tr(
+                  'Nasa phone lang ang data ninyo',
+                  'Your data stays on your phone',
+                ),
                 () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (context) => const PrivacyScreen(),
@@ -150,6 +181,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLook(FamilySettings settings) {
+    final phoneIsDark =
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    return Group(
+      children: [
+        SwitchListTile(
+          secondary: const RowIcon(Glyph.moon),
+          title: const Text('Dark mode'),
+          subtitle: Text(tr('Madilim ang kulay ng app', 'Dark colors')),
+          value: settings.darkMode ?? phoneIsDark,
+          // The same as the phone means following the phone again.
+          onChanged: (on) => _save(
+            SettingsCompanion(darkMode: Value(on == phoneIsDark ? null : on)),
+          ),
+        ),
+        SwitchListTile(
+          secondary: const RowIcon(Glyph.globe),
+          title: const Text('English'),
+          subtitle: Text(
+            tr('Gawing English ang app', 'Turn off to use Filipino'),
+          ),
+          value: settings.english,
+          onChanged: (on) => _save(SettingsCompanion(english: Value(on))),
         ),
       ],
     );

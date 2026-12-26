@@ -39,6 +39,7 @@ class FakePhone implements Phone {
 
   final taps = StreamController<void>.broadcast();
   List<Reminder> reminders = const [];
+  AlarmLook? look;
   bool allowed = true;
   int asked = 0;
   int openedSettings = 0;
@@ -73,9 +74,10 @@ class FakePhone implements Phone {
   Future<void> openNotificationSettings() async => openedSettings++;
 
   @override
-  Future<void> setReminders(List<Reminder> reminders) async {
+  Future<void> setReminders(List<Reminder> reminders, AlarmLook look) async {
     if (broken) throw StateError('no notifications');
     this.reminders = reminders;
+    this.look = look;
   }
 }
 
@@ -688,5 +690,109 @@ void main() {
     fake.taps.add(null);
     await tester.pumpAndSettle();
     expect(find.text('Dinengdeng'), findsOneWidget);
+  });
+
+  Finder switchOf(String title) => find.widgetWithText(SwitchListTile, title);
+
+  testWidgets('dark mode can differ from the phone', (tester) async {
+    await open(tester);
+    await openSettings(tester);
+    Brightness shown() =>
+        Theme.of(tester.element(switchOf('Dark mode'))).brightness;
+    bool isOn() => tester.widget<SwitchListTile>(switchOf('Dark mode')).value;
+    expect((shown(), isOn()), (Brightness.light, false));
+
+    await tap(tester, switchOf('Dark mode'));
+    expect((shown(), isOn()), (Brightness.dark, true));
+    expect((await db.getSettings()).darkMode, isTrue);
+    expect(fake.look?.dark, isTrue);
+
+    // Off again follows the phone, as before.
+    await tap(tester, switchOf('Dark mode'));
+    expect((shown(), isOn()), (Brightness.light, false));
+    expect((await db.getSettings()).darkMode, isNull);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect((shown(), isOn()), (Brightness.dark, true));
+
+    // Light while the phone is dark.
+    await tap(tester, switchOf('Dark mode'));
+    expect((shown(), isOn()), (Brightness.light, false));
+    expect((await db.getSettings()).darkMode, isFalse);
+  });
+
+  testWidgets('English changes every open page at once', (tester) async {
+    await open(tester);
+    await db.saveSettings(
+      SettingsCompanion(
+        remindBefore: const Value(120),
+        mealReminders: Value(Meal.values.toSet()),
+      ),
+    );
+    // Opened before the change, so they must change too.
+    for (final tab in ['Plano', 'Mga ulam', 'Report', 'Ngayon']) {
+      await tap(tester, find.text(tab).last);
+    }
+    expect(fake.reminders.first.title, 'Ano ang ulam sa almusal?');
+    await openSettings(tester);
+    await tap(tester, switchOf('English'));
+    expect(find.text('Meals at home'), findsOneWidget);
+    expect(find.text('Mga kainan sa bahay'), findsNothing);
+    expect(fake.look?.english, isTrue);
+    expect(fake.reminders.first.title, 'What is the ulam for breakfast?');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Good evening!'), findsOneWidget);
+    expect(find.text('Saturday, December 26'), findsOneWidget);
+    for (final (tab, title) in [
+      ('Plan', 'Week plan'),
+      ('Dishes', 'Our dishes'),
+      ('Report', 'Cooking report'),
+    ]) {
+      await tap(tester, find.text(tab).last);
+      expect(find.text(title), findsOneWidget);
+    }
+
+    await tap(tester, find.text('Today').last);
+    await openSettings(tester);
+    await tap(tester, switchOf('English'));
+    expect(find.text('Mga kainan sa bahay'), findsOneWidget);
+    expect(fake.reminders.first.title, 'Ano ang ulam sa almusal?');
+  });
+
+  testWidgets('the app opens in the saved language', (tester) async {
+    await open(tester);
+    await db.saveSettings(const SettingsCompanion(english: Value(true)));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      NayAnoUlamApp(database: db, now: () => DateTime(2026, 12, 26, 18)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Good evening!'), findsOneWidget);
+    expect(find.text('Ngayon'), findsNothing);
+  });
+
+  testWidgets('the first page can change the language', (tester) async {
+    await open(tester, welcomed: false, textScale: 2);
+    await tap(tester, find.text('English'));
+    expect(find.text('Start'), findsOneWidget);
+    await tap(tester, find.text('Filipino'));
+    expect(find.text('Magsimula'), findsOneWidget);
+  });
+
+  testWidgets('the question is sent in English', (tester) async {
+    await open(tester);
+    await db.saveSettings(const SettingsCompanion(english: Value(true)));
+    await tester.pumpAndSettle();
+    await tap(tester, inCard(Meal.hapunan, 'Suggest'));
+    await tap(tester, find.text('Ask the family'));
+    expect(
+      fake.shared.single,
+      allOf(
+        contains('What do you want for dinner today?'),
+        contains('Reply with 1, 2 or 3.'),
+      ),
+    );
   });
 }

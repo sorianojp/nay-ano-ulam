@@ -4,6 +4,7 @@ import '../data/day.dart';
 import '../data/dish_types.dart';
 import '../widgets/dish_picture.dart';
 import '../widgets/line_icon.dart';
+import '../words.dart';
 
 /// What a day has: the main ingredient of its biggest meal, and all its dishes.
 typedef DaySummary = ({
@@ -43,7 +44,9 @@ class WeekStrip extends StatelessWidget {
     final (:day, :ingredient, :hasVote, :dishes) = summary;
     final isSelected = day == selected;
     final color = isSelected ? colors.primary : colors.onSurfaceVariant;
-    final what = dishes.isEmpty ? 'wala pang ulam' : dishes.join(', ');
+    final what = dishes.isEmpty
+        ? tr('wala pang ulam', 'no ulam yet')
+        : dishes.join(', ');
     return Semantics(
       button: true,
       selected: isSelected,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'database.dart';
 import 'dish_types.dart';
+import '../words.dart';
 
 /// A meal is over this many minutes after its time. Then the app is about the
 /// next one.
@@ -97,5 +98,6 @@ String clockLabel(int minutes) {
 }
 
 /// Such as "2 oras" or "30 minuto".
-String lengthLabel(int minutes) =>
-    minutes % 60 == 0 ? '${minutes ~/ 60} oras' : '$minutes minuto';
+String lengthLabel(int minutes) => minutes % 60 == 0
+    ? tr('${minutes ~/ 60} oras', amount(minutes ~/ 60, 'hour', 'hours'))
+    : tr('$minutes minuto', '$minutes minutes');

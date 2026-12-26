@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/meal_times.dart';
 import '../theme.dart';
 import '../widgets/pot.dart';
+import '../words.dart';
 
 const _channel = MethodChannel('nay_ano_ulam/alarm_screen');
 
@@ -12,7 +13,8 @@ const _channel = MethodChannel('nay_ano_ulam/alarm_screen');
 class AlarmApp extends StatelessWidget {
   const AlarmApp({super.key, required this.route, this.now = DateTime.now});
 
-  /// What AlarmActivity.kt sends, with the title and body of the alarm.
+  /// What AlarmActivity.kt sends, with the title and body of the alarm and
+  /// the [AlarmLook].
   final String route;
   final DateTime Function() now;
 
@@ -20,10 +22,12 @@ class AlarmApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Uri.parse(route).queryParameters;
     final time = now();
+    isEnglish = text['english'] == 'true';
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
+      themeMode: themeModeFor(bool.tryParse(text['dark'] ?? '')),
       // Not the route above, which is only a way to send the text.
       initialRoute: '/',
       builder: (context, child) => AnnotatedRegion(
@@ -112,14 +116,14 @@ class AlarmScreen extends StatelessWidget {
                       textStyle: theme.textTheme.titleLarge,
                     ),
                     onPressed: () => _channel.invokeMethod<void>('stop'),
-                    child: const Text('Itigil'),
+                    child: Text(tr('Itigil', 'Stop')),
                   ),
                   TextButton(
                     style: TextButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                     ),
                     onPressed: () => _channel.invokeMethod<void>('openApp'),
-                    child: const Text('Buksan ang app'),
+                    child: Text(tr('Buksan ang app', 'Open the app')),
                   ),
                 ],
               ),

@@ -4,6 +4,7 @@ import '../data/database.dart';
 import '../data/day.dart';
 import '../data/phone.dart';
 import '../widgets/ask_sheet.dart';
+import '../words.dart';
 
 Future<void> saveBackup(
   BuildContext context,
@@ -17,9 +18,15 @@ Future<void> saveBackup(
       'nay-ano-ulam-$day.json',
       await database.exportBackup(now),
     );
-    if (saved) _show(messenger, 'Na-save ang backup.');
+    if (saved) _show(messenger, tr('Na-save ang backup.', 'Backup saved.'));
   } catch (_) {
-    _show(messenger, 'Hindi na-save ang backup. Subukan ulit.');
+    _show(
+      messenger,
+      tr(
+        'Hindi na-save ang backup. Subukan ulit.',
+        'The backup was not saved. Try again.',
+      ),
+    );
   }
 }
 
@@ -37,13 +44,18 @@ Future<bool> openBackup(
     final backup = Backup.parse(text, appVersion: database.schemaVersion);
     final confirmed = await askSheet(
       context,
-      title: 'Buksan ang backup?',
-      body:
-          'Galing ito noong ${dayLabel(backup.saved)}, ${backup.saved.year}. '
-          'May ${backup.dishCount} ulam at ${backup.mealCount} naitalang '
-          'kain.\n\nPapalitan nito ang lahat ng laman ng app ngayon.',
-      answer: ('Palitan ang laman', true),
-      others: [('Kanselahin', false)],
+      title: tr('Buksan ang backup?', 'Open this backup?'),
+      body: tr(
+        'Galing ito noong ${dayLabel(backup.saved)}, ${backup.saved.year}. '
+            'May ${backup.dishCount} ulam at ${backup.mealCount} naitalang '
+            'kain.\n\nPapalitan nito ang lahat ng laman ng app ngayon.',
+        'It is from ${dayLabel(backup.saved)}, ${backup.saved.year}. It '
+            'has ${amount(backup.dishCount, 'dish', 'dishes')} and '
+            '${amount(backup.mealCount, 'listed meal', 'listed meals')}.\n\nIt '
+            'will replace everything in the app now.',
+      ),
+      answer: (tr('Palitan ang laman', 'Replace everything'), true),
+      others: [(tr('Kanselahin', 'Cancel'), false)],
     );
     if (confirmed != true) return false;
 
@@ -51,7 +63,7 @@ Future<bool> openBackup(
     await database.restoreBackup(backup);
     _show(
       messenger,
-      'Nabuksan ang backup.',
+      tr('Nabuksan ang backup.', 'Backup opened.'),
       undo: () => database.restoreBackup(
         Backup.parse(before, appVersion: database.schemaVersion),
       ),
@@ -59,13 +71,27 @@ Future<bool> openBackup(
     return true;
   } on BackupException catch (e) {
     _show(messenger, switch (e.problem) {
-      BackupProblem.notABackup => 'Hindi ito backup ng Nay, Ano Ulam?',
-      BackupProblem.tooNew =>
+      BackupProblem.notABackup => tr(
+        'Hindi ito backup ng Nay, Ano Ulam?',
+        'This is not a backup of Nay, Ano Ulam?',
+      ),
+      BackupProblem.tooNew => tr(
         'Galing ito sa mas bagong app. I-update muna ang app.',
-      BackupProblem.damaged => 'Sira ang backup. Walang nabago sa app.',
+        'This is from a newer app. Update the app first.',
+      ),
+      BackupProblem.damaged => tr(
+        'Sira ang backup. Walang nabago sa app.',
+        'The backup is damaged. Nothing changed in the app.',
+      ),
     });
   } catch (_) {
-    _show(messenger, 'Hindi mabuksan ang file. Subukan ulit.');
+    _show(
+      messenger,
+      tr(
+        'Hindi mabuksan ang file. Subukan ulit.',
+        'Cannot open the file. Try again.',
+      ),
+    );
   }
   return false;
 }

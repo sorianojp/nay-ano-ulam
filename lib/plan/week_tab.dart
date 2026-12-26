@@ -18,6 +18,7 @@ import '../widgets/line_icon.dart';
 import '../widgets/section_title.dart';
 import 'week.dart';
 import 'week_strip.dart';
+import '../words.dart';
 
 /// The days in a row, and the meals of the chosen day.
 class WeekTab extends StatefulWidget {
@@ -90,13 +91,22 @@ class _WeekTabState extends State<WeekTab> {
       await widget.database.addPlans(added);
       _message(
         added.length == slots.length
-            ? 'Napunan ang ${added.length} kainan.'
-            : 'Napunan ang ${added.length} sa ${slots.length} kainan. '
-                  'Kulang ang mga ulam para sa iba.',
+            ? tr(
+                'Napunan ang ${added.length} kainan.',
+                'Filled ${amount(added.length, 'meal', 'meals')}.',
+              )
+            : tr(
+                'Napunan ang ${added.length} sa ${slots.length} kainan. '
+                    'Kulang ang mga ulam para sa iba.',
+                'Filled ${added.length} of ${slots.length} meals. There are not '
+                    'enough dishes for the rest.',
+              ),
         undo: added.isEmpty ? null : () => widget.database.removePlans(added),
       );
     } catch (_) {
-      _message('Hindi napunan. Subukan ulit.');
+      _message(
+        tr('Hindi napunan. Subukan ulit.', 'Nothing was filled. Try again.'),
+      );
     } finally {
       if (mounted) setState(() => _filling = false);
     }
@@ -105,7 +115,7 @@ class _WeekTabState extends State<WeekTab> {
   Future<void> _remove(PlannedDish item) async {
     await widget.database.removePlans([item.plan]);
     _message(
-      'Inalis ang ${item.dish.name}.',
+      tr('Inalis ang ${item.dish.name}.', 'Removed ${item.dish.name}.'),
       undo: () => widget.database.addPlans([item.plan]),
     );
   }
@@ -135,9 +145,12 @@ class _WeekTabState extends State<WeekTab> {
           stream: _logs,
           builder: (context, logs) {
             if (plans.hasError || votes.hasError || logs.hasError) {
-              return const EmptyMessage(
-                title: 'Hindi mabuksan ang plano',
-                body: 'Isara ang app at buksan ulit.',
+              return EmptyMessage(
+                title: tr('Hindi mabuksan ang plano', 'Cannot open the plan'),
+                body: tr(
+                  'Isara ang app at buksan ulit.',
+                  'Close the app and open it again.',
+                ),
               );
             }
             if (!plans.hasData || !votes.hasData || !logs.hasData) {
@@ -169,8 +182,8 @@ class _WeekTabState extends State<WeekTab> {
       logs: [for (final item in logs) item.log],
     );
     final title = switch (daysBetween(_today, _day)) {
-      0 => 'Ngayon, ${dayLabel(_day)}',
-      1 => 'Bukas, ${dayLabel(_day)}',
+      0 => tr('Ngayon, ${dayLabel(_day)}', 'Today, ${dayLabel(_day)}'),
+      1 => tr('Bukas, ${dayLabel(_day)}', 'Tomorrow, ${dayLabel(_day)}'),
       _ => dayLabel(_day),
     };
     return GestureDetector(
@@ -218,7 +231,10 @@ class _WeekTabState extends State<WeekTab> {
                                 ),
                                 Flexible(
                                   child: Text(
-                                    'May ulam na ang buong linggo',
+                                    tr(
+                                      'May ulam na ang buong linggo',
+                                      'The whole week has ulam',
+                                    ),
                                     style: theme.textTheme.labelLarge?.copyWith(
                                       color: theme.colorScheme.primary,
                                     ),
@@ -228,7 +244,12 @@ class _WeekTabState extends State<WeekTab> {
                             )
                           : FilledButton(
                               onPressed: _filling ? null : () => _fill(empty),
-                              child: const BarTitle('Punan ang buong linggo'),
+                              child: BarTitle(
+                                tr(
+                                  'Punan ang buong linggo',
+                                  'Fill the whole week',
+                                ),
+                              ),
                             ),
                     ),
                   ],
@@ -300,11 +321,16 @@ class _WeekTabState extends State<WeekTab> {
     return KeyedSubtree(
       key: ValueKey(('meals', _day)),
       child: rows.isEmpty
-          ? const Group(
+          ? Group(
               children: [
                 Padding(
                   padding: EdgeInsets.all(16),
-                  child: Text('Tapos na ang mga kainan ngayong araw.'),
+                  child: Text(
+                    tr(
+                      'Tapos na ang mga kainan ngayong araw.',
+                      'No more meals today.',
+                    ),
+                  ),
                 ),
               ],
             )
@@ -322,7 +348,9 @@ class _WeekTabState extends State<WeekTab> {
     final theme = Theme.of(context);
     final green = theme.colorScheme.primary;
     final label = Text(
-      cooked.isEmpty ? meal.label : '${meal.label} · Luto na',
+      cooked.isEmpty
+          ? meal.label
+          : tr('${meal.label} · Luto na', '${meal.label} · Cooked'),
       style: theme.textTheme.bodyMedium?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),
@@ -351,7 +379,9 @@ class _WeekTabState extends State<WeekTab> {
       subtitle: planned != null
           ? dish(planned.dish.name)
           : dish(
-              hasVote ? 'Ilagay ang boto ng pamilya' : 'Pumili ng ulam',
+              hasVote
+                  ? tr('Ilagay ang boto ng pamilya', "Enter the family's votes")
+                  : tr('Pumili ng ulam', 'Choose a dish'),
               color: green,
             ),
       onTap: () => planned == null && hasVote
@@ -365,7 +395,10 @@ class _WeekTabState extends State<WeekTab> {
               ),
             )
           : ClearButton(
-              tooltip: 'Alisin ang ${planned.dish.name}',
+              tooltip: tr(
+                'Alisin ang ${planned.dish.name}',
+                'Remove ${planned.dish.name}',
+              ),
               onPressed: () => _remove(planned),
             ),
     );

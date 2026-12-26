@@ -1,6 +1,7 @@
 import '../data/database.dart';
 import '../data/day.dart';
 import '../data/dish_types.dart';
+import '../words.dart';
 
 /// How many days back the pot looks, today included.
 const tipDays = 7;
@@ -18,25 +19,37 @@ Tip tipFor({
 }) {
   final name = meal.label.toLowerCase();
   if (logs.any((item) => item.log.day == today && item.log.meal == meal)) {
-    return (title: 'Luto na ang $name!', body: 'Kain na kayo.', happy: true);
+    return (
+      title: tr('Luto na ang $name!', '${meal.label} is cooked!'),
+      body: tr('Kain na kayo.', 'Time to eat.'),
+      happy: true,
+    );
   }
   if (plan != null) {
     return (
-      title: 'May ulam na para sa $name',
-      body: 'Pindutin ang "Luto na" kapag tapos nang lutuin.',
+      title: tr('May ulam na para sa $name', '${meal.label} is planned'),
+      body: tr(
+        'Pindutin ang "Luto na" kapag tapos nang lutuin.',
+        'Tap "Cooked" when it is done.',
+      ),
       happy: false,
     );
   }
   if (hasVote) {
     return (
-      title: 'Bumoboto pa ang pamilya',
-      body: 'Ilagay ang boto kapag may sagot na sila.',
+      title: tr('Bumoboto pa ang pamilya', 'The family is still voting'),
+      body: tr(
+        'Ilagay ang boto kapag may sagot na sila.',
+        'Enter the votes when they answer.',
+      ),
       happy: false,
     );
   }
   return (
-    title: 'Ano ang ulam ngayon?',
-    body: _variety(logs, today) ?? 'Kayo ba ang pipili, o ako?',
+    title: tr('Ano ang ulam ngayon?', 'What is the ulam today?'),
+    body:
+        _variety(logs, today) ??
+        tr('Kayo ba ang pipili, o ako?', 'Will you choose, or shall I?'),
     happy: false,
   );
 }
@@ -55,11 +68,18 @@ String? _variety(List<LoggedDish> logs, DateTime today) {
             ..sort((a, b) => b.value.compareTo(a.value)))
           .firstOrNull;
   if (most != null && most.value >= 3) {
-    return '${most.key.label}: ${most.value} beses na nitong $tipDays araw. '
-        'Iba naman?';
+    return tr(
+      '${most.key.label}: ${most.value} beses na nitong $tipDays araw. '
+          'Iba naman?',
+      '${most.key.label}: ${most.value} times in the last $tipDays days. '
+          'Try something else?',
+    );
   }
   if (cooked >= 4 && !times.containsKey(MainIngredient.gulay)) {
-    return 'Wala pang ulam na gulay nitong $tipDays araw. Gulay naman?';
+    return tr(
+      'Wala pang ulam na gulay nitong $tipDays araw. Gulay naman?',
+      'No vegetable dish in the last $tipDays days. How about one?',
+    );
   }
   return null;
 }

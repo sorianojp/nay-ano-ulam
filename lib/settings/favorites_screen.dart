@@ -4,6 +4,7 @@ import '../data/database.dart';
 import '../data/dish_types.dart';
 import '../dishes/favorite_picker.dart';
 import '../widgets/bar_title.dart';
+import '../words.dart';
 
 /// Changes all favorites at once. Nothing is saved before the button.
 class FavoritesScreen extends StatefulWidget {
@@ -33,7 +34,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hindi na-save. Subukan ulit.')),
+        SnackBar(
+          content: Text(
+            tr('Hindi na-save. Subukan ulit.', 'Not saved. Try again.'),
+          ),
+        ),
       );
     }
   }
@@ -42,7 +47,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Widget build(BuildContext context) {
     final chosen = _chosen;
     return Scaffold(
-      appBar: AppBar(title: const BarTitle('Mga paborito')),
+      appBar: AppBar(title: BarTitle(tr('Mga paborito', 'Favorites'))),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -50,8 +55,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             onPressed: _saving || chosen == null ? null : () => _save(chosen),
             child: Text(
               chosen == null || chosen.isEmpty
-                  ? 'Tapos na'
-                  : 'Tapos na (${chosen.length} paborito)',
+                  ? tr('Tapos na', 'Done')
+                  : tr(
+                      'Tapos na (${chosen.length} paborito)',
+                      'Done (${amount(chosen.length, 'favorite', 'favorites')})',
+                    ),
             ),
           ),
         ),
@@ -61,8 +69,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Pindutin ang mga gusto ng pamilya. Mas madalas silang '
-              'isa-suggest.',
+              tr(
+                'Pindutin ang mga gusto ng pamilya. Mas madalas silang '
+                    'isa-suggest.',
+                'Tap what the family likes. The app will suggest them more often.',
+              ),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             FavoritePicker(

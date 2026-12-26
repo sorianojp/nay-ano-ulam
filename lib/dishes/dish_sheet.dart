@@ -5,6 +5,7 @@ import '../data/day.dart';
 import '../data/dish_types.dart';
 import '../widgets/dish_picture.dart';
 import '../widgets/line_icon.dart';
+import '../words.dart';
 
 enum DishAction { edit, hide }
 
@@ -70,19 +71,30 @@ class _DishSheet extends StatelessWidget {
             context,
             Glyph.pot,
             cookedOn.isEmpty
-                ? 'Wala pang nakalistang pagluluto'
-                : '${cookedOn.length} beses nang niluto. Huli noong '
-                      '${dayLabel(cookedOn.reduce((a, b) => a.isAfter(b) ? a : b))}.',
+                ? tr(
+                    'Wala pang nakalistang pagluluto',
+                    'Not listed as cooked yet',
+                  )
+                : tr(
+                    '${cookedOn.length} beses nang niluto. Huli noong '
+                        '${dayLabel(cookedOn.reduce((a, b) => a.isAfter(b) ? a : b))}.',
+                    'Cooked ${amount(cookedOn.length, 'time', 'times')}. Last on '
+                        '${dayLabel(cookedOn.reduce((a, b) => a.isAfter(b) ? a : b))}.',
+                  ),
           ),
           const SizedBox(height: 20),
           FilledButton(
             onPressed: () => close(DishAction.edit),
-            child: const Text('I-edit'),
+            child: Text(tr('I-edit', 'Edit')),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => close(DishAction.hide),
-            child: Text(dish.hidden ? 'Ibalik sa listahan' : 'Itago'),
+            child: Text(
+              dish.hidden
+                  ? tr('Ibalik sa listahan', 'Bring back to the list')
+                  : tr('Itago', 'Hide'),
+            ),
           ),
         ],
       ),

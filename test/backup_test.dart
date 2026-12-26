@@ -20,7 +20,7 @@ void main() {
     return db;
   }
 
-  Backup parse(String text) => Backup.parse(text, appVersion: 7);
+  Backup parse(String text) => Backup.parse(text, appVersion: 8);
 
   /// Every row of every table.
   Future<Map<String, List<Map<String, Object?>>>> contents(
@@ -173,7 +173,7 @@ void main() {
 
   test('refuses a backup from a newer app', () {
     expect(
-      () => parse('{"app": "nay-ano-ulam", "version": 8}'),
+      () => parse('{"app": "nay-ano-ulam", "version": 9}'),
       throwsA(
         isA<BackupException>().having(
           (e) => e.problem,

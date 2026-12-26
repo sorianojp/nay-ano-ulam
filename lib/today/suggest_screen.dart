@@ -17,6 +17,7 @@ import '../widgets/line_icon.dart';
 import 'dish_picker_screen.dart';
 import 'suggestions.dart';
 import 'today_cards.dart';
+import '../words.dart';
 
 /// Shows three choices for a meal. The chosen dish is saved as the plan
 /// for that day.
@@ -119,7 +120,11 @@ class _SuggestScreenState extends State<SuggestScreen> {
       if (!mounted) return;
       setState(() => _chosen = null);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hindi na-save. Subukan ulit.')),
+        SnackBar(
+          content: Text(
+            tr('Hindi na-save. Subukan ulit.', 'Not saved. Try again.'),
+          ),
+        ),
       );
       return;
     }
@@ -145,7 +150,11 @@ class _SuggestScreenState extends State<SuggestScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hindi maipadala. Subukan ulit.')),
+        SnackBar(
+          content: Text(
+            tr('Hindi maipadala. Subukan ulit.', 'It was not sent. Try again.'),
+          ),
+        ),
       );
       return;
     }
@@ -164,7 +173,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
         builder: (_) => DishPickerScreen(
           database: widget.database,
           meal: widget.meal,
-          title: 'Pumili ng ulam',
+          title: tr('Pumili ng ulam', 'Choose a dish'),
         ),
       ),
     );
@@ -181,16 +190,22 @@ class _SuggestScreenState extends State<SuggestScreen> {
       appBar: AppBar(
         title: BarTitle(
           widget.day == widget.today
-              ? 'Para sa $meal'
-              : 'Para sa $meal ng ${weekdayLabel(widget.day)}',
+              ? tr('Para sa $meal', 'For $meal')
+              : tr(
+                  'Para sa $meal ng ${weekdayLabel(widget.day)}',
+                  'For ${weekdayLabel(widget.day)} $meal',
+                ),
         ),
       ),
       body: SafeArea(
         child: _failed
             ? EmptyMessage(
-                title: 'Hindi makapag-suggest',
-                body: 'May problema sa pagbukas ng listahan.',
-                actionLabel: 'Subukan ulit',
+                title: tr('Hindi makapag-suggest', 'Cannot suggest now'),
+                body: tr(
+                  'May problema sa pagbukas ng listahan.',
+                  'There was a problem opening the list.',
+                ),
+                actionLabel: tr('Subukan ulit', 'Try again'),
                 onAction: _load,
               )
             : suggestions == null
@@ -212,14 +227,22 @@ class _SuggestScreenState extends State<SuggestScreen> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             children: [
               if (suggestions.isEmpty)
-                const EmptyMessage(
-                  title: 'Walang ma-suggest',
-                  body: 'Magdagdag ng ulam para dito sa Mga ulam.',
+                EmptyMessage(
+                  title: tr('Walang ma-suggest', 'Nothing to suggest'),
+                  body: tr(
+                    'Magdagdag ng ulam para dito sa Mga ulam.',
+                    'Add a dish for this meal in Dishes.',
+                  ),
                 )
               else ...[
                 TipCard((
-                  title: _round == 0 ? 'Ito ang naisip ko!' : 'Ito pa ang iba!',
-                  body: 'Pindutin ang gusto ninyo.',
+                  title: _round == 0
+                      ? tr('Ito ang naisip ko!', 'Here are my ideas!')
+                      : tr('Ito pa ang iba!', 'Here are more!'),
+                  body: tr(
+                    'Pindutin ang gusto ninyo.',
+                    'Tap the one you like.',
+                  ),
                   happy: _chosen != null,
                 )),
                 const SizedBox(height: 12),
@@ -246,12 +269,12 @@ class _SuggestScreenState extends State<SuggestScreen> {
                 if (suggestions.length > 1)
                   (
                     icon: Glyph.share,
-                    label: 'Itanong sa pamilya',
+                    label: tr('Itanong sa pamilya', 'Ask the family'),
                     onTap: () => _askFamily(suggestions),
                   ),
                 (
                   icon: Glyph.search,
-                  label: 'Pumili sa listahan',
+                  label: tr('Pumili sa listahan', 'Pick from the list'),
                   onTap: _pickFromList,
                 ),
               ]),
@@ -265,7 +288,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
             child: FilledButton.icon(
               onPressed: _showOthers,
               icon: const LineIcon(Glyph.refresh),
-              label: const Text('Iba naman'),
+              label: Text(tr('Iba naman', 'Show others')),
             ),
           ),
       ],
@@ -277,11 +300,16 @@ class _SuggestScreenState extends State<SuggestScreen> {
 String? suggestionReason(Suggestion suggestion) =>
     switch (suggestion.daysSinceCooked) {
       null => null,
-      0 => 'Niluto ngayong araw',
-      1 => 'Kahapon lang niluto',
-      final days when days <= defaultDaysBeforeRepeat =>
+      0 => tr('Niluto ngayong araw', 'Cooked today'),
+      1 => tr('Kahapon lang niluto', 'Cooked just yesterday'),
+      final days when days <= defaultDaysBeforeRepeat => tr(
         'Niluto $days araw na ang nakaraan',
-      final days => '$days araw nang hindi niluluto',
+        'Cooked $days days ago',
+      ),
+      final days => tr(
+        '$days araw nang hindi niluluto',
+        'Not cooked for $days days',
+      ),
     };
 
 /// One dish to choose. The whole card is the button.
@@ -330,7 +358,12 @@ class SuggestionCard extends StatelessWidget {
                       children: [
                         Text(dish.name, style: theme.textTheme.titleLarge),
                         Text(
-                          dish.favorite ? 'Paborito · ${dish.kind}' : dish.kind,
+                          dish.favorite
+                              ? tr(
+                                  'Paborito · ${dish.kind}',
+                                  'Favorite · ${dish.kind}',
+                                )
+                              : dish.kind,
                           style: soft,
                         ),
                         if (suggestionReason(suggestion) case final reason?)

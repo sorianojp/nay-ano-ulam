@@ -13,6 +13,7 @@ import '../widgets/dish_picture.dart';
 import '../widgets/empty_message.dart';
 import '../widgets/line_icon.dart';
 import 'vote.dart';
+import '../words.dart';
 
 /// Where one person enters the replies from the group chat.
 class VoteScreen extends StatefulWidget {
@@ -44,10 +45,13 @@ class _VoteScreenState extends State<VoteScreen> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final tellsFamily = await askSheet(
       context,
-      title: '${dish.name} ang napili!',
-      body: 'Sabihin sa group chat para alam ng lahat.',
-      answer: ('Ipaalam sa pamilya', true),
-      others: [('Huwag na', false)],
+      title: tr('${dish.name} ang napili!', '${dish.name} wins!'),
+      body: tr(
+        'Sabihin sa group chat para alam ng lahat.',
+        'Tell the group chat so everyone knows.',
+      ),
+      answer: (tr('Ipaalam sa pamilya', 'Tell the family'), true),
+      others: [(tr('Huwag na', 'No need'), false)],
     );
     if (tellsFamily ?? false) {
       await _share(
@@ -76,7 +80,7 @@ class _VoteScreenState extends State<VoteScreen> {
     try {
       await phone.shareText(text);
     } catch (_) {
-      _say('Hindi maipadala. Subukan ulit.');
+      _say(tr('Hindi maipadala. Subukan ulit.', 'It was not sent. Try again.'));
     }
   }
 
@@ -88,7 +92,7 @@ class _VoteScreenState extends State<VoteScreen> {
         builder: (_) => DishPickerScreen(
           database: database,
           meal: meal,
-          title: 'Ano ang gusto nila?',
+          title: tr('Ano ang gusto nila?', 'What do they want?'),
           exclude: {for (final choice in choices) choice.dish.id},
         ),
       ),
@@ -97,7 +101,7 @@ class _VoteScreenState extends State<VoteScreen> {
     final added = await database.addVoteChoice(day, meal, picked.dish.id);
     if (added == null) return;
     _say(
-      'Idinagdag: ${picked.dish.name}',
+      tr('Idinagdag: ${picked.dish.name}', 'Added: ${picked.dish.name}'),
       undo: () => database.removeVoteChoice(added),
     );
   }
@@ -129,7 +133,12 @@ class _VoteScreenState extends State<VoteScreen> {
       final winner = leading.length == 1 ? leading.first : null;
       return Scaffold(
         appBar: AppBar(
-          title: BarTitle('Boto para sa ${widget.meal.label.toLowerCase()}'),
+          title: BarTitle(
+            tr(
+              'Boto para sa ${widget.meal.label.toLowerCase()}',
+              'Votes for ${widget.meal.label.toLowerCase()}',
+            ),
+          ),
         ),
         // Only a winner gets the big button. Here, a message floats above it.
         bottomNavigationBar: winner == null
@@ -139,15 +148,21 @@ class _VoteScreenState extends State<VoteScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: FilledButton(
                     onPressed: () => _choose(winner.dish, hasVotes: true),
-                    child: const Text('Panalo, ito na'),
+                    child: Text(tr('Panalo, ito na', 'Choose the winner')),
                   ),
                 ),
               ),
         body: SafeArea(
           child: snapshot.hasError
-              ? const EmptyMessage(
-                  title: 'Hindi mabuksan ang botohan',
-                  body: 'Isara ang app at buksan ulit.',
+              ? EmptyMessage(
+                  title: tr(
+                    'Hindi mabuksan ang botohan',
+                    'Cannot open the vote',
+                  ),
+                  body: tr(
+                    'Isara ang app at buksan ulit.',
+                    'Close the app and open it again.',
+                  ),
                 )
               : !snapshot.hasData
               ? const Center(child: CircularProgressIndicator())
@@ -189,14 +204,16 @@ class _VoteScreenState extends State<VoteScreen> {
           style: wide,
           onPressed: () => _addChoice(choices),
           icon: const LineIcon(Glyph.plus),
-          label: const Text('May gustong ibang ulam'),
+          label: Text(
+            tr('May gustong ibang ulam', 'Someone wants another dish'),
+          ),
         ),
         const SizedBox(height: 8),
         TextButton.icon(
           style: wide,
           onPressed: () => _sendAgain(choices),
           icon: const LineIcon(Glyph.share),
-          label: const Text('Ipadala ulit ang tanong'),
+          label: Text(tr('Ipadala ulit ang tanong', 'Send the question again')),
         ),
       ],
     );
@@ -204,15 +221,28 @@ class _VoteScreenState extends State<VoteScreen> {
 
   Tip _tip(VoteChoice? winner, {required bool isTied}) => winner != null
       ? (
-          title: 'Lamang ang ${winner.dish.name}!',
-          body: '${winner.vote.count} boto na.',
+          title: tr(
+            'Lamang ang ${winner.dish.name}!',
+            '${winner.dish.name} is leading!',
+          ),
+          body: tr(
+            '${winner.vote.count} boto na.',
+            '${amount(winner.vote.count, 'vote', 'votes')} so far.',
+          ),
           happy: true,
         )
       : isTied
-      ? (title: 'Tabla!', body: 'Kayo na ang pumili.', happy: false)
+      ? (
+          title: tr('Tabla!', 'It is a tie!'),
+          body: tr('Kayo na ang pumili.', 'You choose.'),
+          happy: false,
+        )
       : (
-          title: 'Bilangin ang mga reply',
-          body: 'Ilagay dito ang boto mula sa group chat.',
+          title: tr('Bilangin ang mga reply', 'Count the replies'),
+          body: tr(
+            'Ilagay dito ang boto mula sa group chat.',
+            'Enter the votes from the group chat here.',
+          ),
           happy: false,
         );
 
@@ -272,7 +302,10 @@ class _VoteScreenState extends State<VoteScreen> {
                   children: [
                     IconButton(
                       style: buttonStyle,
-                      tooltip: 'Bawasan ang boto sa ${dish.name}',
+                      tooltip: tr(
+                        'Bawasan ang boto sa ${dish.name}',
+                        'Remove a vote for ${dish.name}',
+                      ),
                       onPressed: vote.count == 0
                           ? null
                           : () => widget.database.changeVote(vote, -1),
@@ -289,7 +322,10 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                     IconButton(
                       style: buttonStyle,
-                      tooltip: 'Dagdagan ang boto sa ${dish.name}',
+                      tooltip: tr(
+                        'Dagdagan ang boto sa ${dish.name}',
+                        'Add a vote for ${dish.name}',
+                      ),
                       onPressed: () => widget.database.changeVote(vote, 1),
                       icon: const LineIcon(Glyph.plus),
                     ),
@@ -298,7 +334,7 @@ class _VoteScreenState extends State<VoteScreen> {
                 if (!wins)
                   TextButton(
                     onPressed: () => _choose(dish, hasVotes: total > 0),
-                    child: const Text('Ito na'),
+                    child: Text(tr('Ito na', 'Pick this')),
                   ),
               ],
             ),

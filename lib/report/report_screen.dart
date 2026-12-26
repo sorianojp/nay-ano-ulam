@@ -10,6 +10,7 @@ import '../widgets/inset.dart';
 import '../widgets/line_icon.dart';
 import 'month_card.dart';
 import 'report.dart';
+import '../words.dart';
 
 /// Rows shown before "Ipakita lahat" is tapped.
 const _shortList = 5;
@@ -33,14 +34,19 @@ class _ReportScreenState extends State<ReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const BarTitle('Report ng pagluluto')),
+      appBar: AppBar(
+        title: BarTitle(tr('Report ng pagluluto', 'Cooking report')),
+      ),
       body: StreamBuilder(
         stream: _logs,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const EmptyMessage(
-              title: 'Hindi mabuksan ang report',
-              body: 'Isara ang app at buksan ulit.',
+            return EmptyMessage(
+              title: tr('Hindi mabuksan ang report', 'Cannot open the report'),
+              body: tr(
+                'Isara ang app at buksan ulit.',
+                'Close the app and open it again.',
+              ),
             );
           }
           final logs = snapshot.data;
@@ -86,7 +92,7 @@ class _ReportScreenState extends State<ReportScreen> {
             child: Row(
               children: [
                 IconButton(
-                  tooltip: 'Nakaraang buwan',
+                  tooltip: tr('Nakaraang buwan', 'Last month'),
                   onPressed: _monthsAgo < oldest
                       ? () => show(_monthsAgo + 1)
                       : null,
@@ -103,7 +109,7 @@ class _ReportScreenState extends State<ReportScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Susunod na buwan',
+                  tooltip: tr('Susunod na buwan', 'Next month'),
                   onPressed: _monthsAgo > 0 ? () => show(_monthsAgo - 1) : null,
                   icon: const LineIcon(Glyph.chevronRight, size: 20),
                 ),
@@ -117,11 +123,13 @@ class _ReportScreenState extends State<ReportScreen> {
               spacing: 12,
               children: [
                 if (report.timesCooked == 0)
-                  const EmptyMessage(
-                    title: 'Wala pang luto rito',
-                    body:
-                        'Pagkatapos magluto, ilista ang ulam sa Ngayon. '
-                        'Dito iyon bibilangin.',
+                  EmptyMessage(
+                    title: tr('Wala pang luto rito', 'Nothing cooked yet'),
+                    body: tr(
+                      'Pagkatapos magluto, ilista ang ulam sa Ngayon. '
+                          'Dito iyon bibilangin.',
+                      'After cooking, list the dish in Today. It will be counted here.',
+                    ),
                   )
                 else ...[
                   TipCard(monthTip(report)),
@@ -137,19 +145,34 @@ class _ReportScreenState extends State<ReportScreen> {
                   _DishList(
                     // Another month starts with the short list again.
                     key: ValueKey(('often', month)),
-                    title: 'Madalas lutuin',
+                    title: tr('Madalas lutuin', 'Cooked often'),
                     rows: [
                       for (final (:dish, :times) in often)
-                        (dish: dish, text: '$times beses'),
+                        (
+                          dish: dish,
+                          text: tr(
+                            '$times beses',
+                            amount(times, 'time', 'times'),
+                          ),
+                        ),
                     ],
                   ),
                 if (late.isNotEmpty)
                   _DishList(
                     key: const ValueKey('late'),
-                    title: 'Matagal nang hindi niluluto',
+                    title: tr(
+                      'Matagal nang hindi niluluto',
+                      'Not cooked for a while',
+                    ),
                     rows: [
                       for (final (:dish, :days) in late)
-                        (dish: dish, text: '$days araw na'),
+                        (
+                          dish: dish,
+                          text: tr(
+                            '$days araw na',
+                            '${amount(days, 'day', 'days')} ago',
+                          ),
+                        ),
                     ],
                   ),
               ],
@@ -177,7 +200,10 @@ class _Ingredients extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
           children: [
-            Text('Mga niluto ninyo', style: theme.textTheme.titleMedium),
+            Text(
+              tr('Mga niluto ninyo', 'What you cooked'),
+              style: theme.textTheme.titleMedium,
+            ),
             MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.4,
               child: Wrap(
@@ -200,7 +226,10 @@ class _Ingredients extends StatelessWidget {
                             ),
                             Text(
                               '$times',
-                              semanticsLabel: '$times beses',
+                              semanticsLabel: tr(
+                                '$times beses',
+                                amount(times, 'time', 'times'),
+                              ),
                               style: theme.textTheme.titleMedium,
                             ),
                           ],
@@ -276,7 +305,12 @@ class _DishListState extends State<_DishList> {
                 child: TextButton(
                   onPressed: () => setState(() => _showAll = !_showAll),
                   child: Text(
-                    _showAll ? 'Paikliin' : 'Ipakita lahat (${rows.length})',
+                    _showAll
+                        ? tr('Paikliin', 'Show less')
+                        : tr(
+                            'Ipakita lahat (${rows.length})',
+                            'Show all (${rows.length})',
+                          ),
                   ),
                 ),
               ),

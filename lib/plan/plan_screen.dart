@@ -4,6 +4,7 @@ import '../data/database.dart';
 import '../data/day.dart';
 import '../widgets/bar_title.dart';
 import 'week_tab.dart';
+import '../words.dart';
 
 /// The plan for the next days.
 class PlanScreen extends StatefulWidget {
@@ -52,7 +53,7 @@ class _PlanScreenState extends State<PlanScreen> {
   Widget build(BuildContext context) {
     final today = dayOf(_now);
     return Scaffold(
-      appBar: AppBar(title: const BarTitle('Plano ng linggo')),
+      appBar: AppBar(title: BarTitle(tr('Plano ng linggo', 'Week plan'))),
       // A new day starts new streams.
       body: WeekTab(
         key: ValueKey(today),

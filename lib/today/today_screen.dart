@@ -20,6 +20,7 @@ import 'suggest_screen.dart';
 import 'tip.dart';
 import 'today_cards.dart';
 import 'yesterday_screen.dart';
+import '../words.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({
@@ -114,7 +115,7 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
         builder: (_) => DishPickerScreen(
           database: widget.database,
           meal: meal,
-          title: 'Pumili ng ulam',
+          title: tr('Pumili ng ulam', 'Choose a dish'),
         ),
       ),
     );
@@ -143,7 +144,9 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
     if (saved == null || !mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('Na-save ang $saved.')));
+      ..showSnackBar(
+        SnackBar(content: Text(tr('Na-save ang $saved.', 'Saved $saved.'))),
+      );
   }
 
   Future<void> _openSettings() => Navigator.of(context).push<void>(
@@ -172,13 +175,19 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
     if (cooked) {
       final id = await widget.database.addLog(day, meal, dish);
       showSaved(
-        'Kahapon: ${item.dish.name}. Na-save na.',
+        tr(
+          'Kahapon: ${item.dish.name}. Na-save na.',
+          'Yesterday: ${item.dish.name}. Saved.',
+        ),
         undo: () => widget.database.removeLog(id),
       );
     } else {
       await widget.database.removePlans([item.plan]);
       showSaved(
-        'Hindi ibibilang ang ${item.dish.name}.',
+        tr(
+          'Hindi ibibilang ang ${item.dish.name}.',
+          '${item.dish.name} will not be counted.',
+        ),
         undo: () => widget.database.addPlans([item.plan]),
       );
     }
@@ -219,9 +228,15 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
             stream: _logs,
             builder: (context, logs) {
               if (plans.hasError || votes.hasError || logs.hasError) {
-                return const EmptyMessage(
-                  title: 'Hindi mabuksan ang araw na ito',
-                  body: 'Isara ang app at buksan ulit.',
+                return EmptyMessage(
+                  title: tr(
+                    'Hindi mabuksan ang araw na ito',
+                    'Cannot open this day',
+                  ),
+                  body: tr(
+                    'Isara ang app at buksan ulit.',
+                    'Close the app and open it again.',
+                  ),
                 );
               }
               if (!plans.hasData || !votes.hasData || !logs.hasData) {
@@ -306,10 +321,14 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
           child: QuickActions([
             (
               icon: Glyph.history,
-              label: 'Niluto kahapon',
+              label: tr('Niluto kahapon', 'Yesterday'),
               onTap: _openYesterday,
             ),
-            (icon: Glyph.plus, label: 'Bagong ulam', onTap: _addDish),
+            (
+              icon: Glyph.plus,
+              label: tr('Bagong ulam', 'New dish'),
+              onTap: _addDish,
+            ),
           ]),
         ),
         if (logs.any(
@@ -326,7 +345,9 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
           ),
         ],
         if (meals.length > 1 || !meals.contains(current)) ...[
-          const Inset(child: SectionTitle('Iba pang kainan', top: 24)),
+          Inset(
+            child: SectionTitle(tr('Iba pang kainan', 'Other meals'), top: 24),
+          ),
           Inset(
             child: Group(
               children: [
@@ -341,10 +362,10 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
   }
 
   static String _greeting(int hour) => switch (hour) {
-    < 10 => 'Magandang umaga!',
-    < 14 => 'Magandang tanghali!',
-    < 17 => 'Magandang hapon!',
-    _ => 'Magandang gabi!',
+    < 10 => tr('Magandang umaga!', 'Good morning!'),
+    < 14 => tr('Magandang tanghali!', 'Good day!'),
+    < 17 => tr('Magandang hapon!', 'Good afternoon!'),
+    _ => tr('Magandang gabi!', 'Good evening!'),
   };
 
   Widget _buildYesterday(PlannedDish item) {
@@ -360,8 +381,12 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
                 DishPicture(item.dish.mainIngredient),
                 Expanded(
                   child: Text(
-                    'Niluto ba ninyo ang ${item.dish.name} kahapon '
-                    '(${item.plan.meal.label.toLowerCase()})?',
+                    tr(
+                      'Niluto ba ninyo ang ${item.dish.name} kahapon '
+                          '(${item.plan.meal.label.toLowerCase()})?',
+                      'Did you cook ${item.dish.name} yesterday '
+                          '(${item.plan.meal.label.toLowerCase()})?',
+                    ),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ),
@@ -372,11 +397,11 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
               FilledButton(
                 style: _smallButton,
                 onPressed: () => _answerYesterday(item, cooked: true),
-                child: const Text('Oo, niluto'),
+                child: Text(tr('Oo, niluto', 'Yes, we did')),
               ),
               TextButton(
                 onPressed: () => _answerYesterday(item, cooked: false),
-                child: const Text('Hindi'),
+                child: Text(tr('Hindi', 'No')),
               ),
             ]),
           ],
@@ -427,8 +452,8 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
                   ? [for (final item in cooked) item.dish.name].join(', ')
                   : plan?.name ??
                         (votes.isNotEmpty
-                            ? 'Botohan ng pamilya'
-                            : 'Wala pang napili'),
+                            ? tr('Botohan ng pamilya', 'Family vote')
+                            : tr('Wala pang napili', 'Nothing chosen yet')),
             ),
       childrenPadding: const EdgeInsets.fromLTRB(16, 8, 12, 16),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -508,15 +533,18 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
         const SizedBox(height: 12),
         ..._buildActions(
           isCurrent,
-          'Luto na',
+          tr('Luto na', 'Cooked'),
           () => markCooked(_today, meal, plan),
-          {'Palitan': () => _suggest(meal)},
+          {tr('Palitan', 'Change'): () => _suggest(meal)},
         ),
       ];
     }
     if (votes.isNotEmpty) {
       return [
-        Text('Botohan ng pamilya', style: theme.textTheme.titleMedium),
+        Text(
+          tr('Botohan ng pamilya', 'Family vote'),
+          style: theme.textTheme.titleMedium,
+        ),
         for (final (:vote, :dish) in votes)
           MergeSemantics(
             child: Padding(
@@ -530,7 +558,10 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
                   ),
                   Text(
                     '${vote.count}',
-                    semanticsLabel: '${vote.count} boto',
+                    semanticsLabel: tr(
+                      '${vote.count} boto',
+                      amount(vote.count, 'vote', 'votes'),
+                    ),
                     style: theme.textTheme.titleMedium,
                   ),
                 ],
@@ -538,23 +569,32 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
             ),
           ),
         const SizedBox(height: 16),
-        ..._buildActions(isCurrent, 'Ilagay ang boto', () => _openVote(meal), {
-          'Mag-suggest ulit': () => _suggest(meal),
-        }),
+        ..._buildActions(
+          isCurrent,
+          tr('Ilagay ang boto', 'Enter votes'),
+          () => _openVote(meal),
+          {tr('Mag-suggest ulit', 'Suggest again'): () => _suggest(meal)},
+        ),
       ];
     }
     return [
       Text(
-        'Wala pang napili',
+        tr('Wala pang napili', 'Nothing chosen yet'),
         style: isCurrent
             ? theme.textTheme.headlineMedium
             : theme.textTheme.bodyLarge,
       ),
       const SizedBox(height: 12),
-      ..._buildActions(isCurrent, 'Mag-suggest', () => _suggest(meal), {
-        'Pumili ng ulam': () => _pickPlan(meal),
-        'Ilista ang niluto': () => pickCooked(_today, meal, cooked),
-      }),
+      ..._buildActions(
+        isCurrent,
+        tr('Mag-suggest', 'Suggest'),
+        () => _suggest(meal),
+        {
+          tr('Pumili ng ulam', 'Choose a dish'): () => _pickPlan(meal),
+          tr('Ilista ang niluto', 'List what you cooked'): () =>
+              pickCooked(_today, meal, cooked),
+        },
+      ),
     ];
   }
 

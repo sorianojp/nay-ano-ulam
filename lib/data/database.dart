@@ -175,6 +175,10 @@ class Settings extends Table {
       .map(const MealsConverter())
       .withDefault(const Constant('almusal,tanghalian,merienda,hapunan'))();
 
+  /// Empty means the app is dark when the phone is.
+  BoolColumn get darkMode => boolean().nullable()();
+  BoolColumn get english => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -220,7 +224,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'nay_ano_ulam'));
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -276,6 +280,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(settings, settings.remindBefore);
         await m.addColumn(settings, settings.mealReminders);
         await _replaceOldReminder();
+      }
+      if (from >= 5 && from < 8) {
+        await m.addColumn(settings, settings.darkMode);
+        await m.addColumn(settings, settings.english);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

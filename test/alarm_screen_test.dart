@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nay_ano_ulam/reminders/alarm_screen.dart';
 
 void main() {
@@ -40,4 +41,24 @@ void main() {
       expect(sent, ['stop', 'openApp']);
     });
   }
+
+  testWidgets('the alarm follows the language and the colors', (tester) async {
+    Future<Brightness> show(String look) async {
+      await tester.pumpWidget(
+        AlarmApp(
+          key: UniqueKey(),
+          route: '/?title=Dinner&body=&$look',
+          now: () => DateTime(2026, 12, 26, 16),
+        ),
+      );
+      return Theme.of(tester.element(find.text('Dinner'))).brightness;
+    }
+
+    expect(await show('english=true&dark=true'), Brightness.dark);
+    expect(find.text('Stop'), findsOneWidget);
+    expect(find.text('Open the app'), findsOneWidget);
+    // The same as the phone.
+    expect(await show('english=false&dark='), Brightness.light);
+    expect(find.text('Itigil'), findsOneWidget);
+  });
 }

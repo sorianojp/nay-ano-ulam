@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
@@ -14,6 +15,7 @@ import '../widgets/group.dart';
 import '../widgets/line_icon.dart';
 import '../widgets/meal_picker.dart';
 import '../widgets/pot.dart';
+import '../words.dart';
 
 enum _Step { hello, meals, favorites, reminders }
 
@@ -75,9 +77,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       );
       if (remind && !allowed) {
         messenger.showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Naka-off pa ang alarm. Puwede itong buksan sa Settings.',
+              tr(
+                'Naka-off pa ang alarm. Puwede itong buksan sa Settings.',
+                'The alarm is still off. You can turn it on in Settings.',
+              ),
             ),
           ),
         );
@@ -86,7 +91,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       messenger.showSnackBar(
-        const SnackBar(content: Text('Hindi na-save. Subukan ulit.')),
+        SnackBar(
+          content: Text(
+            tr('Hindi na-save. Subukan ulit.', 'Not saved. Try again.'),
+          ),
+        ),
       );
     }
   }
@@ -140,7 +149,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       leading: BackButton(onPressed: _saving ? null : () => _go(-1)),
       titleSpacing: 8,
       title: Semantics(
-        label: 'Hakbang ${_step.index} ng $questions',
+        label: tr(
+          'Hakbang ${_step.index} ng $questions',
+          'Step ${_step.index} of $questions',
+        ),
         child: Padding(
           padding: const EdgeInsets.only(right: 24),
           child: Row(
@@ -159,32 +171,41 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final favorites = _favorites;
     return switch (_step) {
       _Step.hello => [
-        FilledButton(onPressed: () => _go(1), child: const Text('Magsimula')),
+        FilledButton(
+          onPressed: () => _go(1),
+          child: Text(tr('Magsimula', 'Start')),
+        ),
         _buildSecond(
-          'May backup na ako',
+          tr('May backup na ako', 'I have a backup'),
           () => openBackup(context, widget.database, widget.now()),
         ),
       ],
       _Step.meals => [
-        FilledButton(onPressed: () => _go(1), child: const Text('Susunod')),
+        FilledButton(
+          onPressed: () => _go(1),
+          child: Text(tr('Susunod', 'Next')),
+        ),
       ],
       _Step.favorites => [
         FilledButton(
           onPressed: favorites == null ? null : () => _go(1),
           child: Text(
             favorites == null || favorites.isEmpty
-                ? 'Laktawan muna'
-                : 'Susunod (${favorites.length} paborito)',
+                ? tr('Laktawan muna', 'Skip for now')
+                : tr(
+                    'Susunod (${favorites.length} paborito)',
+                    'Next (${amount(favorites.length, 'favorite', 'favorites')})',
+                  ),
           ),
         ),
       ],
       _Step.reminders => [
         FilledButton(
           onPressed: _saving ? null : () => _finish(remind: true),
-          child: const Text('Oo, mag-alarm'),
+          child: Text(tr('Oo, mag-alarm', 'Yes, ring an alarm')),
         ),
         _buildSecond(
-          'Huwag muna',
+          tr('Huwag muna', 'Not now'),
           _saving ? null : () => _finish(remind: false),
         ),
       ],
@@ -202,7 +223,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     // On a short phone the list must still show above the buttons.
     final isShort = MediaQuery.sizeOf(context).height < 700;
     return [
-      SizedBox(height: isShort ? 8 : 56),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: TextButton.icon(
+          onPressed: () => widget.database.saveSettings(
+            SettingsCompanion(english: Value(!isEnglish)),
+          ),
+          icon: const LineIcon(Glyph.globe, size: 18),
+          label: Text(tr('English', 'Filipino')),
+        ),
+      ),
+      SizedBox(height: isShort ? 0 : 16),
       Center(child: Pot(size: isShort ? 96 : 144, happy: true)),
       SizedBox(height: isShort ? 8 : 20),
       // Large text makes the name smaller, so it stays on one line.
@@ -212,17 +243,35 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       ),
       const SizedBox(height: 6),
       Text(
-        'Tutulungan ko kayong pumili ng ulam araw-araw.',
+        tr(
+          'Tutulungan ko kayong pumili ng ulam araw-araw.',
+          'I will help you choose your ulam every day.',
+        ),
         textAlign: TextAlign.center,
         style: text.bodyLarge,
       ),
       SizedBox(height: isShort ? 16 : 32),
       Group(
         children: [
-          for (final (icon, title, body) in const [
-            (Glyph.bowl, 'Mag-suggest ng ulam', '3 ideya sa bawat kainan'),
-            (Glyph.ballot, 'Magbotohan', 'Itanong sa group chat ng pamilya'),
-            (Glyph.listed, 'Tandaan ang niluto', 'Para hindi paulit-ulit'),
+          for (final (icon, title, body) in [
+            (
+              Glyph.bowl,
+              tr('Mag-suggest ng ulam', 'Get ulam ideas'),
+              tr('3 ideya sa bawat kainan', '3 ideas for each meal'),
+            ),
+            (
+              Glyph.ballot,
+              tr('Magbotohan', 'Let the family vote'),
+              tr(
+                'Itanong sa group chat ng pamilya',
+                'Ask in the family group chat',
+              ),
+            ),
+            (
+              Glyph.listed,
+              tr('Tandaan ang niluto', 'Remember what you cooked'),
+              tr('Para hindi paulit-ulit', 'So meals do not repeat'),
+            ),
           ])
             ListTile(
               leading: SoftIcon(icon, size: 44),
@@ -235,9 +284,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   List<Widget> _buildMeals() => [
-    const TipCard((
-      title: 'Anong kainan ang pinaplano ninyo?',
-      body: 'Pindutin ang oras para palitan.',
+    TipCard((
+      title: tr(
+        'Anong kainan ang pinaplano ninyo?',
+        'Which meals do you plan?',
+      ),
+      body: tr('Pindutin ang oras para palitan.', 'Tap a time to change it.'),
       happy: false,
     )),
     const SizedBox(height: 12),
@@ -249,8 +301,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   List<Widget> _buildFavorites() => [
     TipCard((
-      title: 'Ano ang mga paborito ninyo?',
-      body: 'Mas madalas ko silang isa-suggest.',
+      title: tr('Ano ang mga paborito ninyo?', 'What are your favorites?'),
+      body: tr(
+        'Mas madalas ko silang isa-suggest.',
+        'I will suggest them more often.',
+      ),
       happy: _favorites?.isNotEmpty ?? false,
     )),
     FavoritePicker(
@@ -266,10 +321,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final FamilySettings(:meals, :mealTimes) = widget.settings;
     return [
       TipCard((
-        title: 'Gusto ninyo ng alarm?',
-        body:
-            '${lengthLabel(defaultRemindBefore)} bago kumain, para may oras '
-            'pang magluto.',
+        title: tr('Gusto ninyo ng alarm?', 'Do you want an alarm?'),
+        body: tr(
+          '${lengthLabel(defaultRemindBefore)} bago kumain, para may oras '
+              'pang magluto.',
+          '${lengthLabel(defaultRemindBefore)} before meals, so there is '
+              'time to cook.',
+        ),
         happy: false,
       )),
       const SizedBox(height: 12),
@@ -294,8 +352,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       ),
       const SizedBox(height: 12),
       Text(
-        'Kung magbukas ang settings ng phone, i-on ang alarm at bumalik '
-        'dito. Mapapalitan ang lahat ng ito sa Settings.',
+        tr(
+          'Kung magbukas ang settings ng phone, i-on ang alarm at bumalik '
+              'dito. Mapapalitan ang lahat ng ito sa Settings.',
+          'If the phone settings open, turn on the alarm and come back here. '
+              'You can change all of this in Settings.',
+        ),
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,

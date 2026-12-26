@@ -13,8 +13,6 @@ import 'database.dart';
 final _notifications = FlutterLocalNotificationsPlugin();
 final _reminderTaps = StreamController<void>.broadcast();
 
-const _quiet = AndroidNotificationDetails('paalala', 'Paalala');
-
 /// The channel in MealAlarms.kt, which rings the alarms.
 const _alarmChannel = 'alarm';
 const _alarms = MethodChannel('nay_ano_ulam/alarms');
@@ -82,7 +80,9 @@ class Phone {
   }
 
   /// Replaces every reminder that has not been shown yet.
-  Future<void> setReminders(List<Reminder> reminders) async {
+  Future<void> setReminders(List<Reminder> reminders, AlarmLook look) async {
+    String say(String filipino, String english) =>
+        look.english ? english : filipino;
     await _notifications.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_notification'),
@@ -104,22 +104,33 @@ class Phone {
         title: title,
         body: body,
         scheduledDate: tz.TZDateTime.from(time, tz.UTC),
-        notificationDetails: const NotificationDetails(android: _quiet),
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'paalala',
+            say('Paalala', 'Reminders'),
+          ),
+        ),
         androidScheduleMode: onTime
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
-    await _alarms.invokeMethod<void>('set', [
-      for (final (:id, :time, :title, :body, :alarm) in reminders)
-        if (alarm)
-          {
-            'id': id,
-            'time': time.millisecondsSinceEpoch,
-            'title': title,
-            'body': body,
-          },
-    ]);
+    await _alarms.invokeMethod<void>('set', {
+      'alarms': [
+        for (final (:id, :time, :title, :body, :alarm) in reminders)
+          if (alarm)
+            {
+              'id': id,
+              'time': time.millisecondsSinceEpoch,
+              'title': title,
+              'body': body,
+            },
+      ],
+      'english': look.english,
+      'dark': look.dark,
+      'channel': say('Alarm bago kumain', 'Alarm before meals'),
+      'stop': say('Itigil', 'Stop'),
+    });
   }
 }
 

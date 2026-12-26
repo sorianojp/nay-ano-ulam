@@ -10,6 +10,7 @@ import '../widgets/line_icon.dart';
 import '../widgets/meal_picker.dart';
 import '../widgets/scroll_to_top.dart';
 import '../widgets/section_title.dart';
+import '../words.dart';
 
 enum _Leave { save, discard, stay }
 
@@ -71,9 +72,11 @@ class _DishFormScreenState extends State<DishFormScreen> {
   Future<void> _save() async {
     final name = cleanDishName(_name.text);
     setState(() {
-      _nameError = name.isEmpty ? 'Ilagay ang pangalan ng ulam.' : null;
+      _nameError = name.isEmpty
+          ? tr('Ilagay ang pangalan ng ulam.', 'Enter the name of the dish.')
+          : null;
       _ingredientError = _mainIngredient == null
-          ? 'Piliin ang pangunahing sangkap.'
+          ? tr('Piliin ang pangunahing sangkap.', 'Choose the main ingredient.')
           : null;
     });
     if (_nameError != null || _ingredientError != null) {
@@ -102,15 +105,25 @@ class _DishFormScreenState extends State<DishFormScreen> {
       setState(() {
         _saving = false;
         _nameError = e.existing.hidden
-            ? 'Nakatago ang ${e.existing.name}. Ibalik na lang ito.'
-            : 'Nasa listahan na ang ${e.existing.name}.';
+            ? tr(
+                'Nakatago ang ${e.existing.name}. Ibalik na lang ito.',
+                '${e.existing.name} is hidden. Bring it back instead.',
+              )
+            : tr(
+                'Nasa listahan na ang ${e.existing.name}.',
+                '${e.existing.name} is already on the list.',
+              );
       });
       scrollToTop(context);
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hindi na-save. Subukan ulit.')),
+        SnackBar(
+          content: Text(
+            tr('Hindi na-save. Subukan ulit.', 'Not saved. Try again.'),
+          ),
+        ),
       );
     }
   }
@@ -119,12 +132,15 @@ class _DishFormScreenState extends State<DishFormScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final answer = await askSheet(
       context,
-      title: 'Hindi pa naka-save',
-      body: 'Mawawala ang mga binago mo kapag umalis ka.',
-      answer: ('I-save', _Leave.save),
+      title: tr('Hindi pa naka-save', 'Not saved yet'),
+      body: tr(
+        'Mawawala ang mga binago mo kapag umalis ka.',
+        'You will lose your changes if you leave.',
+      ),
+      answer: (tr('I-save', 'Save'), _Leave.save),
       others: [
-        ('Ituloy ang pag-edit', _Leave.stay),
-        ('Huwag i-save', _Leave.discard),
+        (tr('Ituloy ang pag-edit', 'Keep editing'), _Leave.stay),
+        (tr('Huwag i-save', 'Do not save'), _Leave.discard),
       ],
       danger: _Leave.discard,
     );
@@ -149,7 +165,9 @@ class _DishFormScreenState extends State<DishFormScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: BarTitle(
-            widget.dish == null ? 'Bagong ulam' : 'I-edit ang ulam',
+            widget.dish == null
+                ? tr('Bagong ulam', 'New dish')
+                : tr('I-edit ang ulam', 'Edit dish'),
           ),
         ),
         body: SafeArea(
@@ -165,7 +183,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: const Text('I-save ang ulam'),
+                  child: Text(tr('I-save ang ulam', 'Save dish')),
                 ),
               ),
             ],
@@ -185,7 +203,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
           textCapitalization: TextCapitalization.sentences,
           onChanged: (_) => _change(() => _nameError = null),
           decoration: InputDecoration(
-            labelText: 'Pangalan ng ulam',
+            labelText: tr('Pangalan ng ulam', 'Name of the dish'),
             errorText: _nameError,
             errorMaxLines: 3,
           ),
@@ -197,7 +215,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
                   : Text('$currentLength/$maxLength'),
         ),
         _Section(
-          title: 'Kailan ito kinakain?',
+          title: tr('Kailan ito kinakain?', 'When do you eat it?'),
           child: MealPicker(
             selected: _meals,
             onChanged: (meals) => _change(() => _meals = meals),
@@ -205,7 +223,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
         ),
         _Section(
           key: _ingredientKey,
-          title: 'Pangunahing sangkap',
+          title: tr('Pangunahing sangkap', 'Main ingredient'),
           error: _ingredientError,
           child: _buildPictures(
             values: MainIngredient.values,
@@ -220,7 +238,10 @@ class _DishFormScreenState extends State<DishFormScreen> {
           ),
         ),
         _Section(
-          title: 'Uri ng luto (puwedeng laktawan)',
+          title: tr(
+            'Uri ng luto (puwedeng laktawan)',
+            'Way of cooking (you can skip this)',
+          ),
           child: _buildPictures(
             values: CookingStyle.values,
             minWidth: 74,
@@ -237,7 +258,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
           clipBehavior: Clip.antiAlias,
           child: SwitchListTile(
             secondary: const RowIcon(Glyph.heart),
-            title: const Text('Paborito ng pamilya'),
+            title: Text(tr('Paborito ng pamilya', 'Family favorite')),
             value: _favorite,
             onChanged: (on) => _change(() => _favorite = on),
           ),

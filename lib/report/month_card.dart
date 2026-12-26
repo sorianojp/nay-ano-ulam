@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/day.dart';
 import '../widgets/dish_picture.dart';
+import '../words.dart';
 
 /// A month with a picture on the days the family cooked. Tapping such a day
 /// shows what was cooked.
@@ -90,7 +91,10 @@ class _MonthCardState extends State<MonthCard> {
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
               child: Text(
                 chosen == null
-                    ? 'Pindutin ang araw para makita ang niluto.'
+                    ? tr(
+                        'Pindutin ang araw para makita ang niluto.',
+                        'Tap a day to see what you cooked.',
+                      )
                     : '${dayLabel(chosen)}: '
                           '${[for (final dish in widget.cooked[chosen] ?? <Dish>[]) dish.name].join(', ')}',
                 style: theme.textTheme.bodyMedium?.copyWith(

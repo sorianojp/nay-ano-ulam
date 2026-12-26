@@ -232,3 +232,10 @@ ThemeData buildTheme(Brightness brightness) {
     ),
   );
 }
+
+/// Follows the phone when the family did not choose.
+ThemeMode themeModeFor(bool? dark) => switch (dark) {
+  null => ThemeMode.system,
+  true => ThemeMode.dark,
+  false => ThemeMode.light,
+};

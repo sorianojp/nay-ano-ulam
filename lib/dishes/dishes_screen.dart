@@ -12,6 +12,7 @@ import '../widgets/line_icon.dart';
 import '../widgets/scroll_to_top.dart';
 import 'dish_form_screen.dart';
 import 'dish_sheet.dart';
+import '../words.dart';
 
 class DishesScreen extends StatefulWidget {
   const DishesScreen({super.key, required this.database});
@@ -69,7 +70,9 @@ class _DishesScreenState extends State<DishesScreen> {
         builder: (_) => DishFormScreen(database: widget.database, dish: dish),
       ),
     );
-    if (saved != null && mounted) _message('Na-save ang $saved.');
+    if (saved != null && mounted) {
+      _message(tr('Na-save ang $saved.', 'Saved $saved.'));
+    }
   }
 
   Future<void> _openDish(Dish dish) async {
@@ -101,7 +104,12 @@ class _DishesScreenState extends State<DishesScreen> {
     await widget.database.setHidden(dish.id, hidden);
     if (!mounted) return;
     _message(
-      hidden ? 'Itinago ang ${dish.name}.' : 'Ibinalik ang ${dish.name}.',
+      hidden
+          ? tr('Itinago ang ${dish.name}.', '${dish.name} is now hidden.')
+          : tr(
+              'Ibinalik ang ${dish.name}.',
+              '${dish.name} is back on the list.',
+            ),
       undo: () => widget.database.setHidden(dish.id, !hidden),
     );
   }
@@ -124,7 +132,11 @@ class _DishesScreenState extends State<DishesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: BarTitle(_showHidden ? 'Mga nakatagong ulam' : 'Mga ulam namin'),
+        title: BarTitle(
+          _showHidden
+              ? tr('Mga nakatagong ulam', 'Hidden dishes')
+              : tr('Mga ulam namin', 'Our dishes'),
+        ),
         leading: _showHidden
             ? BackButton(onPressed: () => setState(() => _showHidden = false))
             : null,
@@ -136,7 +148,7 @@ class _DishesScreenState extends State<DishesScreen> {
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: 1.3,
                 child: Tooltip(
-                  message: 'Magdagdag ng ulam',
+                  message: tr('Magdagdag ng ulam', 'Add a dish'),
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 40),
@@ -144,7 +156,7 @@ class _DishesScreenState extends State<DishesScreen> {
                     ),
                     onPressed: _openForm,
                     icon: const LineIcon(Glyph.plus, size: 18),
-                    label: const Text('Bago'),
+                    label: Text(tr('Bago', 'New')),
                   ),
                 ),
               ),
@@ -161,9 +173,15 @@ class _DishesScreenState extends State<DishesScreen> {
           stream: _dishes,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return const EmptyMessage(
-                title: 'Hindi mabuksan ang listahan',
-                body: 'Isara ang app at buksan ulit.',
+              return EmptyMessage(
+                title: tr(
+                  'Hindi mabuksan ang listahan',
+                  'Cannot open the list',
+                ),
+                body: tr(
+                  'Isara ang app at buksan ulit.',
+                  'Close the app and open it again.',
+                ),
               );
             }
             final all = snapshot.data;
@@ -217,7 +235,12 @@ class _DishesScreenState extends State<DishesScreen> {
               child: Center(
                 child: TextButton(
                   onPressed: _openHidden,
-                  child: Text('Mga nakatagong ulam ($hidden)'),
+                  child: Text(
+                    tr(
+                      'Mga nakatagong ulam ($hidden)',
+                      'Hidden dishes ($hidden)',
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -255,21 +278,30 @@ class _DishesScreenState extends State<DishesScreen> {
   Widget _buildEmpty() {
     if (_isFiltering) {
       return EmptyMessage(
-        title: 'Walang nahanap',
-        body: 'Subukan ang ibang pangalan, o tingnan ang lahat.',
-        actionLabel: 'I-clear lahat',
+        title: tr('Walang nahanap', 'Nothing found'),
+        body: tr(
+          'Subukan ang ibang pangalan, o tingnan ang lahat.',
+          'Try another name, or see them all.',
+        ),
+        actionLabel: tr('I-clear lahat', 'Clear all'),
         onAction: _clearFilters,
       );
     }
     if (_showHidden) {
-      return const EmptyMessage(
-        title: 'Walang nakatagong ulam',
-        body: 'Dito mapupunta ang mga ulam na itinago mo.',
+      return EmptyMessage(
+        title: tr('Walang nakatagong ulam', 'No hidden dishes'),
+        body: tr(
+          'Dito mapupunta ang mga ulam na itinago mo.',
+          'Dishes you hide will be here.',
+        ),
       );
     }
-    return const EmptyMessage(
-      title: 'Wala pang ulam',
-      body: 'Magdagdag ng ulam na madalas ninyong lutuin.',
+    return EmptyMessage(
+      title: tr('Wala pang ulam', 'No dishes yet'),
+      body: tr(
+        'Magdagdag ng ulam na madalas ninyong lutuin.',
+        'Add dishes you often cook.',
+      ),
     );
   }
 }
@@ -298,12 +330,18 @@ class _DishTile extends StatelessWidget {
         ? TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(0, 36)),
             onPressed: onRestore,
-            child: const Text('Ibalik'),
+            child: Text(tr('Ibalik', 'Bring back')),
           )
         : IconButton(
             tooltip: dish.favorite
-                ? 'Alisin sa paborito ang ${dish.name}'
-                : 'Gawing paborito ang ${dish.name}',
+                ? tr(
+                    'Alisin sa paborito ang ${dish.name}',
+                    'Remove ${dish.name} from favorites',
+                  )
+                : tr(
+                    'Gawing paborito ang ${dish.name}',
+                    'Make ${dish.name} a favorite',
+                  ),
             icon: LineIcon(Glyph.heart, filled: dish.favorite, size: 22),
             color: dish.favorite
                 ? Theme.of(context).colorScheme.tertiary

@@ -7,6 +7,7 @@ import '../widgets/dish_picture.dart';
 import '../widgets/line_icon.dart';
 import '../widgets/pot.dart';
 import 'tip.dart';
+import '../words.dart';
 
 /// The pot and what it says.
 class TipCard extends StatelessWidget {
@@ -163,7 +164,10 @@ class RecentDays extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Niluto nitong $tipDays araw',
+                        tr(
+                          'Niluto nitong $tipDays araw',
+                          'Cooked in the last $tipDays days',
+                        ),
                         style: theme.textTheme.titleMedium,
                       ),
                     ),

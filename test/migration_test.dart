@@ -23,7 +23,7 @@ void main() {
 
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     final dishes = await db.watchDishes().first;
     expect(dishes.map((d) => d.name), ['Bulalo', 'Dinengdeng']);
@@ -54,7 +54,7 @@ void main() {
 
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     final logs = await db.getLogs();
     expect(logs.map((l) => l.leftover), [false, true]);
@@ -83,7 +83,7 @@ void main() {
 
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     expect((await db.getLogs()).single.pesos, 350);
     final dish = (await db.getDishes()).single;
@@ -107,7 +107,7 @@ void main() {
 
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     final settings = await db.getSettings();
     expect(settings.welcomed, isTrue);
@@ -127,7 +127,7 @@ void main() {
 
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     final settings = await db.getSettings();
     expect(settings.meals, {Meal.hapunan});
@@ -149,7 +149,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
 
       final settings = await db.getSettings();
       expect(settings.remindBefore, before);
@@ -159,4 +159,24 @@ void main() {
       expect(settings.listReminder, 1230);
     }
   });
+
+  test(
+    'updating from version 7 stays Filipino and follows the phone',
+    () async {
+      final verifier = SchemaVerifier(GeneratedHelper());
+      final schema = await verifier.schemaAt(7);
+      schema.rawDatabase.execute(
+        "INSERT INTO settings (id, meals, welcomed) VALUES (1, 'hapunan', 1)",
+      );
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 8);
+
+      final settings = await db.getSettings();
+      expect(settings.english, isFalse);
+      expect(settings.darkMode, isNull);
+      expect(settings.meals, {Meal.hapunan});
+      expect(settings.welcomed, isTrue);
+    },
+  );
 }

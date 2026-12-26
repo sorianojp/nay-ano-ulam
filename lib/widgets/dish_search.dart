@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'clear_button.dart';
 import 'line_icon.dart';
+import '../words.dart';
 
 /// The search box above a list of dishes.
 class DishSearch extends StatelessWidget {
@@ -24,12 +25,12 @@ class DishSearch extends StatelessWidget {
       onChanged: (_) => onChanged(),
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: 'Hanapin ang ulam',
+        hintText: tr('Hanapin ang ulam', 'Search dishes'),
         prefixIcon: const LineIcon(Glyph.search),
         suffixIcon: controller.text.isEmpty
             ? null
             : ClearButton(
-                tooltip: 'Burahin ang hinahanap',
+                tooltip: tr('Burahin ang hinahanap', 'Clear the search'),
                 onPressed: () {
                   controller.clear();
                   onChanged();
@@ -61,7 +62,7 @@ class DishCount extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '$count ulam',
+                tr('$count ulam', amount(count, 'dish', 'dishes')),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -72,7 +73,7 @@ class DishCount extends StatelessWidget {
                 style: TextButton.styleFrom(minimumSize: const Size(0, 36)),
                 onPressed: onClear,
                 icon: const LineIcon(Glyph.close, size: 16),
-                label: const Text('I-clear'),
+                label: Text(tr('I-clear', 'Clear')),
               ),
           ],
         ),

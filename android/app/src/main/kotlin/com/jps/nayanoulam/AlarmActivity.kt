@@ -61,12 +61,17 @@ class AlarmActivity : FlutterActivity() {
     override fun getDartEntrypointFunctionName() = "alarmMain"
 
     /** Tells alarmMain what to show. */
-    override fun getInitialRoute(): String = Uri.Builder()
-        .path("/")
-        .appendQueryParameter(MealAlarms.TITLE, intent.getStringExtra(MealAlarms.TITLE).orEmpty())
-        .appendQueryParameter(MealAlarms.BODY, intent.getStringExtra(MealAlarms.BODY).orEmpty())
-        .build()
-        .toString()
+    override fun getInitialRoute(): String {
+        val look = MealAlarms.look(this)
+        return Uri.Builder()
+            .path("/")
+            .appendQueryParameter(MealAlarms.TITLE, intent.getStringExtra(MealAlarms.TITLE).orEmpty())
+            .appendQueryParameter(MealAlarms.BODY, intent.getStringExtra(MealAlarms.BODY).orEmpty())
+            .appendQueryParameter("english", look.english.toString())
+            .appendQueryParameter("dark", look.dark?.toString().orEmpty())
+            .build()
+            .toString()
+    }
 
     /** This screen needs no plugins, so it opens faster without them. */
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

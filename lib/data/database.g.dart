@@ -2207,6 +2207,35 @@ class $SettingsTable extends Settings
         requiredDuringInsert: false,
         defaultValue: const Constant('almusal,tanghalian,merienda,hapunan'),
       ).withConverter<Set<Meal>>($SettingsTable.$convertermealReminders);
+  static const VerificationMeta _darkModeMeta = const VerificationMeta(
+    'darkMode',
+  );
+  @override
+  late final GeneratedColumn<bool> darkMode = GeneratedColumn<bool>(
+    'dark_mode',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dark_mode" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _englishMeta = const VerificationMeta(
+    'english',
+  );
+  @override
+  late final GeneratedColumn<bool> english = GeneratedColumn<bool>(
+    'english',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("english" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2218,6 +2247,8 @@ class $SettingsTable extends Settings
     mealTimes,
     remindBefore,
     mealReminders,
+    darkMode,
+    english,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2276,6 +2307,18 @@ class $SettingsTable extends Settings
         ),
       );
     }
+    if (data.containsKey('dark_mode')) {
+      context.handle(
+        _darkModeMeta,
+        darkMode.isAcceptableOrUnknown(data['dark_mode']!, _darkModeMeta),
+      );
+    }
+    if (data.containsKey('english')) {
+      context.handle(
+        _englishMeta,
+        english.isAcceptableOrUnknown(data['english']!, _englishMeta),
+      );
+    }
     return context;
   }
 
@@ -2327,6 +2370,14 @@ class $SettingsTable extends Settings
           data['${effectivePrefix}meal_reminders'],
         )!,
       ),
+      darkMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dark_mode'],
+      ),
+      english: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}english'],
+      )!,
     );
   }
 
@@ -2370,6 +2421,10 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
 
   /// Meals with a reminder. The ones the family does not plan are skipped.
   final Set<Meal> mealReminders;
+
+  /// Empty means the app is dark when the phone is.
+  final bool? darkMode;
+  final bool english;
   const FamilySettings({
     required this.id,
     required this.meals,
@@ -2380,6 +2435,8 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
     required this.mealTimes,
     this.remindBefore,
     required this.mealReminders,
+    this.darkMode,
+    required this.english,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2411,6 +2468,10 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
         $SettingsTable.$convertermealReminders.toSql(mealReminders),
       );
     }
+    if (!nullToAbsent || darkMode != null) {
+      map['dark_mode'] = Variable<bool>(darkMode);
+    }
+    map['english'] = Variable<bool>(english);
     return map;
   }
 
@@ -2431,6 +2492,10 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
           ? const Value.absent()
           : Value(remindBefore),
       mealReminders: Value(mealReminders),
+      darkMode: darkMode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(darkMode),
+      english: Value(english),
     );
   }
 
@@ -2449,6 +2514,8 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
       mealTimes: serializer.fromJson<Map<Meal, int>>(json['mealTimes']),
       remindBefore: serializer.fromJson<int?>(json['remindBefore']),
       mealReminders: serializer.fromJson<Set<Meal>>(json['mealReminders']),
+      darkMode: serializer.fromJson<bool?>(json['darkMode']),
+      english: serializer.fromJson<bool>(json['english']),
     );
   }
   @override
@@ -2464,6 +2531,8 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
       'mealTimes': serializer.toJson<Map<Meal, int>>(mealTimes),
       'remindBefore': serializer.toJson<int?>(remindBefore),
       'mealReminders': serializer.toJson<Set<Meal>>(mealReminders),
+      'darkMode': serializer.toJson<bool?>(darkMode),
+      'english': serializer.toJson<bool>(english),
     };
   }
 
@@ -2477,6 +2546,8 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
     Map<Meal, int>? mealTimes,
     Value<int?> remindBefore = const Value.absent(),
     Set<Meal>? mealReminders,
+    Value<bool?> darkMode = const Value.absent(),
+    bool? english,
   }) => FamilySettings(
     id: id ?? this.id,
     meals: meals ?? this.meals,
@@ -2489,6 +2560,8 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
     mealTimes: mealTimes ?? this.mealTimes,
     remindBefore: remindBefore.present ? remindBefore.value : this.remindBefore,
     mealReminders: mealReminders ?? this.mealReminders,
+    darkMode: darkMode.present ? darkMode.value : this.darkMode,
+    english: english ?? this.english,
   );
   FamilySettings copyWithCompanion(SettingsCompanion data) {
     return FamilySettings(
@@ -2511,6 +2584,8 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
       mealReminders: data.mealReminders.present
           ? data.mealReminders.value
           : this.mealReminders,
+      darkMode: data.darkMode.present ? data.darkMode.value : this.darkMode,
+      english: data.english.present ? data.english.value : this.english,
     );
   }
 
@@ -2525,7 +2600,9 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
           ..write('listReminder: $listReminder, ')
           ..write('mealTimes: $mealTimes, ')
           ..write('remindBefore: $remindBefore, ')
-          ..write('mealReminders: $mealReminders')
+          ..write('mealReminders: $mealReminders, ')
+          ..write('darkMode: $darkMode, ')
+          ..write('english: $english')
           ..write(')'))
         .toString();
   }
@@ -2541,6 +2618,8 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
     mealTimes,
     remindBefore,
     mealReminders,
+    darkMode,
+    english,
   );
   @override
   bool operator ==(Object other) =>
@@ -2554,7 +2633,9 @@ class FamilySettings extends DataClass implements Insertable<FamilySettings> {
           other.listReminder == this.listReminder &&
           other.mealTimes == this.mealTimes &&
           other.remindBefore == this.remindBefore &&
-          other.mealReminders == this.mealReminders);
+          other.mealReminders == this.mealReminders &&
+          other.darkMode == this.darkMode &&
+          other.english == this.english);
 }
 
 class SettingsCompanion extends UpdateCompanion<FamilySettings> {
@@ -2567,6 +2648,8 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
   final Value<Map<Meal, int>> mealTimes;
   final Value<int?> remindBefore;
   final Value<Set<Meal>> mealReminders;
+  final Value<bool?> darkMode;
+  final Value<bool> english;
   const SettingsCompanion({
     this.id = const Value.absent(),
     this.meals = const Value.absent(),
@@ -2577,6 +2660,8 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
     this.mealTimes = const Value.absent(),
     this.remindBefore = const Value.absent(),
     this.mealReminders = const Value.absent(),
+    this.darkMode = const Value.absent(),
+    this.english = const Value.absent(),
   });
   SettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -2588,6 +2673,8 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
     this.mealTimes = const Value.absent(),
     this.remindBefore = const Value.absent(),
     this.mealReminders = const Value.absent(),
+    this.darkMode = const Value.absent(),
+    this.english = const Value.absent(),
   });
   static Insertable<FamilySettings> custom({
     Expression<int>? id,
@@ -2599,6 +2686,8 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
     Expression<String>? mealTimes,
     Expression<int>? remindBefore,
     Expression<String>? mealReminders,
+    Expression<bool>? darkMode,
+    Expression<bool>? english,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2610,6 +2699,8 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
       if (mealTimes != null) 'meal_times': mealTimes,
       if (remindBefore != null) 'remind_before': remindBefore,
       if (mealReminders != null) 'meal_reminders': mealReminders,
+      if (darkMode != null) 'dark_mode': darkMode,
+      if (english != null) 'english': english,
     });
   }
 
@@ -2623,6 +2714,8 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
     Value<Map<Meal, int>>? mealTimes,
     Value<int?>? remindBefore,
     Value<Set<Meal>>? mealReminders,
+    Value<bool?>? darkMode,
+    Value<bool>? english,
   }) {
     return SettingsCompanion(
       id: id ?? this.id,
@@ -2634,6 +2727,8 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
       mealTimes: mealTimes ?? this.mealTimes,
       remindBefore: remindBefore ?? this.remindBefore,
       mealReminders: mealReminders ?? this.mealReminders,
+      darkMode: darkMode ?? this.darkMode,
+      english: english ?? this.english,
     );
   }
 
@@ -2673,6 +2768,12 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
         $SettingsTable.$convertermealReminders.toSql(mealReminders.value),
       );
     }
+    if (darkMode.present) {
+      map['dark_mode'] = Variable<bool>(darkMode.value);
+    }
+    if (english.present) {
+      map['english'] = Variable<bool>(english.value);
+    }
     return map;
   }
 
@@ -2687,7 +2788,9 @@ class SettingsCompanion extends UpdateCompanion<FamilySettings> {
           ..write('listReminder: $listReminder, ')
           ..write('mealTimes: $mealTimes, ')
           ..write('remindBefore: $remindBefore, ')
-          ..write('mealReminders: $mealReminders')
+          ..write('mealReminders: $mealReminders, ')
+          ..write('darkMode: $darkMode, ')
+          ..write('english: $english')
           ..write(')'))
         .toString();
   }
@@ -4569,6 +4672,8 @@ typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   Value<Map<Meal, int>> mealTimes,
   Value<int?> remindBefore,
   Value<Set<Meal>> mealReminders,
+  Value<bool?> darkMode,
+  Value<bool> english,
 });
 typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<int> id,
@@ -4580,6 +4685,8 @@ typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<Map<Meal, int>> mealTimes,
   Value<int?> remindBefore,
   Value<Set<Meal>> mealReminders,
+  Value<bool?> darkMode,
+  Value<bool> english,
 });
 
 class $$SettingsTableFilterComposer
@@ -4638,6 +4745,16 @@ class $$SettingsTableFilterComposer
     column: $table.mealReminders,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnFilters<bool> get darkMode => $composableBuilder(
+    column: $table.darkMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get english => $composableBuilder(
+    column: $table.english,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$SettingsTableOrderingComposer
@@ -4693,6 +4810,16 @@ class $$SettingsTableOrderingComposer
     column: $table.mealReminders,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get darkMode => $composableBuilder(
+    column: $table.darkMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get english => $composableBuilder(
+    column: $table.english,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SettingsTableAnnotationComposer
@@ -4741,6 +4868,12 @@ class $$SettingsTableAnnotationComposer
         column: $table.mealReminders,
         builder: (column) => column,
       );
+
+  GeneratedColumn<bool> get darkMode =>
+      $composableBuilder(column: $table.darkMode, builder: (column) => column);
+
+  GeneratedColumn<bool> get english =>
+      $composableBuilder(column: $table.english, builder: (column) => column);
 }
 
 class $$SettingsTableTableManager
@@ -4783,6 +4916,8 @@ class $$SettingsTableTableManager
                 Value<Map<Meal, int>> mealTimes = const Value.absent(),
                 Value<int?> remindBefore = const Value.absent(),
                 Value<Set<Meal>> mealReminders = const Value.absent(),
+                Value<bool?> darkMode = const Value.absent(),
+                Value<bool> english = const Value.absent(),
               }) => SettingsCompanion(
                 id: id,
                 meals: meals,
@@ -4793,6 +4928,8 @@ class $$SettingsTableTableManager
                 mealTimes: mealTimes,
                 remindBefore: remindBefore,
                 mealReminders: mealReminders,
+                darkMode: darkMode,
+                english: english,
               ),
           createCompanionCallback:
               ({
@@ -4805,6 +4942,8 @@ class $$SettingsTableTableManager
                 Value<Map<Meal, int>> mealTimes = const Value.absent(),
                 Value<int?> remindBefore = const Value.absent(),
                 Value<Set<Meal>> mealReminders = const Value.absent(),
+                Value<bool?> darkMode = const Value.absent(),
+                Value<bool> english = const Value.absent(),
               }) => SettingsCompanion.insert(
                 id: id,
                 meals: meals,
@@ -4815,6 +4954,8 @@ class $$SettingsTableTableManager
                 mealTimes: mealTimes,
                 remindBefore: remindBefore,
                 mealReminders: mealReminders,
+                darkMode: darkMode,
+                english: english,
               ),
           withReferenceMapper: (p0) => p0
               .map(
