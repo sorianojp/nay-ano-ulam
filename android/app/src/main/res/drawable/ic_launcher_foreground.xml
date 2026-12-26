@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A rice bowl with steam shaped like a question mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M45.5,35.5 A8.5,8.5 0 1,1 58.5,42.7 C55.5,44.6 54,45.8 54,48.3"
+        android:strokeColor="#FFF8EC"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M51,57.3 A3,3 0 1,1 57,57.3 A3,3 0 1,1 51,57.3 Z"
+        android:fillColor="#FFF8EC" />
+    <path
+        android:pathData="M32,64 L76,64 C76,74 69,81 60,82 L48,82 C39,81 32,74 32,64 Z"
+        android:fillColor="#FFF8EC"
+        android:strokeColor="#FFF8EC"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+</vector>
