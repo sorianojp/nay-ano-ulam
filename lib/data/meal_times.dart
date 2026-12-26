@@ -35,15 +35,19 @@ extension MealTimes on FamilySettings {
     return math.min(time + after - before, _endOfDay);
   }
 
-  /// The meal a family is most likely thinking about at [time].
+  /// The planned meal a family is most likely thinking about at [time].
   Meal mealAt(DateTime time) {
     final now = time.hour * 60 + time.minute;
-    for (final (i, meal) in Meal.values.indexed.take(Meal.values.length - 1)) {
-      final next = mealTimes[Meal.values[i + 1]]!;
+    final planned = [
+      for (final meal in Meal.values)
+        if (meals.contains(meal)) meal,
+    ];
+    for (final (i, meal) in planned.indexed.take(planned.length - 1)) {
+      final next = mealTimes[planned[i + 1]]!;
       final end = mealTimes[meal]! + _mealLength;
       if (now < (end < next ? end : next)) return meal;
     }
-    return Meal.values.last;
+    return planned.last;
   }
 
   /// A planned meal that would be in the wrong order when [meal] moves to

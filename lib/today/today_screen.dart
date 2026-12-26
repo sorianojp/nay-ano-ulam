@@ -285,7 +285,6 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
           child: TipCard(
             tipFor(
               meal: current,
-              isPlannedAtHome: meals.contains(current),
               plan: planned[current],
               hasVote: votes.any((choice) => choice.vote.meal == current),
               logs: logs,
@@ -296,10 +295,8 @@ class _TodayScreenState extends State<TodayScreen> with CookingLog {
         const SizedBox(height: 12),
         // The meal for this time of day comes first, so nobody has to scroll
         // to it.
-        if (meals.contains(current)) ...[
-          Inset(child: card(current)),
-          const SizedBox(height: 12),
-        ],
+        Inset(child: card(current)),
+        const SizedBox(height: 12),
         for (final item in plans)
           if (item.plan.day == _yesterday) ...[
             Inset(child: _buildYesterday(item)),

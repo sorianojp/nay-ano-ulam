@@ -1,0 +1,90 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../widgets/bar_title.dart';
+
+/// Google Play needs this inside the app too. docs/index.html says the same, so
+/// change both together.
+const _parts = [
+  (
+    'Walang kinokolektang data',
+    'Walang account, ads o tracking ang app. Hindi ito kumokonekta sa '
+        'internet, kaya walang napupunta sa gumawa ng app.',
+  ),
+  (
+    'Ano ang nasa phone',
+    'Ang mga ulam, plano, boto, naitalang luto at settings ninyo. Naka-save '
+        'lang ang mga ito sa phone na ito.',
+  ),
+  (
+    'Kapag kayo ang nagpadala',
+    'Kapag ipinadala ninyo ang botohan o nag-save kayo ng backup, kayo ang '
+        'pipili kung saan ito mapupunta, tulad ng Messenger o Google Drive. '
+        'Ang privacy policy na ng app na iyon ang masusunod.',
+  ),
+  (
+    'Backup ng Android',
+    'Kung naka-on ang backup sa settings ng phone, puwedeng i-save ng Android '
+        'ang laman ng app sa sarili ninyong Google account. Hindi ito '
+        'nakikita ng gumawa ng app.',
+  ),
+  (
+    'Mga pahintulot',
+    'Notification at alarm lang ang hinihingi ng app, para sa paalala bago '
+        'kumain. Puwede itong patayin sa Settings.',
+  ),
+  (
+    'Pagbura ng data',
+    'I-uninstall ang app, o burahin ang data nito sa settings ng phone. Kayo '
+        'ang magbubura ng mga backup na kayo ang nag-save.',
+  ),
+  (
+    'May tanong?',
+    'Nasa page ng app sa Google Play ang email para sa mga tanong.',
+  ),
+];
+
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const BarTitle('Privacy policy')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (i, (title, body)) in _parts.indexed) ...[
+                      if (i > 0) const SizedBox(height: 20),
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: theme.textTheme.titleMedium),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(body, style: theme.textTheme.bodyLarge),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Nay, Ano Ulam? • Disyembre 27, 2026',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

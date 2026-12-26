@@ -13,6 +13,7 @@ import '../widgets/section_title.dart';
 import 'backup_actions.dart';
 import 'favorites_screen.dart';
 import 'meal_settings.dart';
+import 'privacy_screen.dart';
 import 'reminder_settings.dart';
 
 const _dayChoices = [3, 5, 7, 10, 14];
@@ -128,6 +129,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 'Buksan ang backup',
                 'Papalitan nito ang laman ng app',
                 () => openBackup(context, widget.database, widget.now()),
+              ),
+            ],
+          ),
+        ),
+        const Inset(child: SectionTitle('Tungkol sa app')),
+        Inset(
+          child: Group(
+            children: [
+              _buildRow(
+                Glyph.lock,
+                'Privacy policy',
+                'Nasa phone lang ang data ninyo',
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const PrivacyScreen(),
+                  ),
+                ),
+                opens: true,
               ),
             ],
           ),

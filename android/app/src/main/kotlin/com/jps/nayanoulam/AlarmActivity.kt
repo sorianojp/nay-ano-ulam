@@ -1,4 +1,4 @@
-package ph.nayanoulam.nay_ano_ulam
+package com.jps.nayanoulam
 
 import android.app.KeyguardManager
 import android.content.Intent

@@ -1,4 +1,4 @@
-package ph.nayanoulam.nay_ano_ulam
+package com.jps.nayanoulam
 
 import android.content.BroadcastReceiver
 import android.content.Context

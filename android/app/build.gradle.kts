@@ -1,3 +1,12 @@
+import java.util.Properties
+
+// Made by tool/make-signing-key.ps1. It is only on the owner's computer and is
+// never in Git.
+val signingKey = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -5,7 +14,7 @@ plugins {
 }
 
 android {
-    namespace = "ph.nayanoulam.nay_ano_ulam"
+    namespace = "com.jps.nayanoulam"
     // flutter_local_notifications needs 37. Flutter itself still uses 36.
     compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
@@ -18,8 +27,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "ph.nayanoulam.nay_ano_ulam"
+        // Never change this after the app is on Google Play.
+        applicationId = "com.jps.nayanoulam"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -32,11 +41,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!signingKey.isEmpty) {
+            create("release") {
+                storeFile = file(signingKey.getProperty("storeFile"))
+                storePassword = signingKey.getProperty("storePassword")
+                keyAlias = signingKey.getProperty("keyAlias")
+                keyPassword = signingKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Google Play refuses the debug key. It is only here so a release
+            // build can be tried on a phone before the real key is made.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

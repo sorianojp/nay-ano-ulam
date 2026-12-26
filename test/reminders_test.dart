@@ -226,4 +226,19 @@ void main() {
       '11:59 PM',
     ]);
   });
+
+  test('a meal the family does not plan is never the current one', () async {
+    final settings = (await db.getSettings()).copyWith(
+      meals: {Meal.tanghalian, Meal.hapunan},
+    );
+    Meal at(int hour) => settings.mealAt(DateTime(2026, 12, 26, hour));
+    expect(at(7), Meal.tanghalian);
+    expect(at(12), Meal.tanghalian);
+    // Merienda is off, so this is already about hapunan.
+    expect(at(14), Meal.hapunan);
+    expect(at(23), Meal.hapunan);
+    // Even when it is the only meal and its time has passed.
+    final breakfast = settings.copyWith(meals: {Meal.almusal});
+    expect(breakfast.mealAt(DateTime(2026, 12, 26, 20)), Meal.almusal);
+  });
 }

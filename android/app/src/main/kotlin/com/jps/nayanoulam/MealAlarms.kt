@@ -1,4 +1,4 @@
-package ph.nayanoulam.nay_ano_ulam
+package com.jps.nayanoulam
 
 import android.app.AlarmManager
 import android.app.Notification
@@ -18,8 +18,8 @@ data class MealAlarm(val id: Int, val time: Long, val title: String, val body: S
 
 /** Sets the alarms before each meal, and rings them. */
 object MealAlarms {
-    const val RING = "ph.nayanoulam.nay_ano_ulam.RING"
-    const val STOP = "ph.nayanoulam.nay_ano_ulam.STOP"
+    const val RING = "com.jps.nayanoulam.RING"
+    const val STOP = "com.jps.nayanoulam.STOP"
     const val TITLE = "title"
     const val BODY = "body"
 

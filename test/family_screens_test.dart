@@ -280,6 +280,19 @@ void main() {
     expect(find.text('Nay, Ano Ulam?'), findsOneWidget);
   });
 
+  testWidgets('the privacy policy is in Settings', (tester) async {
+    await open(tester, textScale: 2);
+    await openSettings(tester);
+    await tap(tester, find.text('Privacy policy'));
+    expect(find.text('Walang kinokolektang data'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    expect(find.text('May tanong?'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+  });
+
   testWidgets('one meal always stays on', (tester) async {
     await open(tester);
     await openSettings(tester);

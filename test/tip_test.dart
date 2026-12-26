@@ -15,7 +15,6 @@ void main() {
     Meal meal = Meal.hapunan,
   }) => tipFor(
     meal: meal,
-    isPlannedAtHome: true,
     plan: plan,
     hasVote: hasVote,
     logs: logs,

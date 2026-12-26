@@ -11,7 +11,6 @@ typedef Tip = ({String title, String body, bool happy});
 /// that the family's own list shows.
 Tip tipFor({
   required Meal meal,
-  required bool isPlannedAtHome,
   required Dish? plan,
   required bool hasVote,
   required List<LoggedDish> logs,
@@ -37,11 +36,7 @@ Tip tipFor({
   }
   return (
     title: 'Ano ang ulam ngayon?',
-    body:
-        _variety(logs, today) ??
-        (isPlannedAtHome
-            ? 'Kayo ba ang pipili, o ako?'
-            : 'Nasa ibaba ang mga kainan ninyo.'),
+    body: _variety(logs, today) ?? 'Kayo ba ang pipili, o ako?',
     happy: false,
   );
 }
