@@ -18,7 +18,8 @@ defaults:
 
 jobs:
   build:
-    runs-on: macos-26
+    # GitHub often has no free Apple-chip Mac (macos-26). This is an Intel one.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     env:
       FLUTTER_VERSION: 3.50.4
@@ -76,5 +77,5 @@ jobs:
         run: |
           log="$RUNNER_TEMP/build.log"
           [ -f "$log" ] || exit 0
-          grep -iE 'error|cycle' "$log" | sort -u | head -8 | while read -r line; do echo "::error::$line"; done
+          grep -iE 'error|cycle' "$log" | sort -u | head -8 | while read -r line; do echo "::error::$line"; done || true
           echo "::error::$(tail -40 "$log" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
