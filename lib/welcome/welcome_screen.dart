@@ -79,10 +79,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              tr(
-                'Naka-off pa ang alarm. Puwede itong buksan sa Settings.',
-                'The alarm is still off. You can turn it on in Settings.',
-              ),
+              hasAlarm
+                  ? tr(
+                      'Naka-off pa ang alarm. Puwede itong buksan sa Settings.',
+                      'The alarm is still off. You can turn it on in Settings.',
+                    )
+                  : tr(
+                      'Naka-off pa ang paalala. Puwede itong buksan sa '
+                          'Settings.',
+                      'Reminders are still off. You can turn them on in '
+                          'Settings.',
+                    ),
             ),
           ),
         );
@@ -202,7 +209,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       _Step.reminders => [
         FilledButton(
           onPressed: _saving ? null : () => _finish(remind: true),
-          child: Text(tr('Oo, mag-alarm', 'Yes, ring an alarm')),
+          child: Text(
+            hasAlarm
+                ? tr('Oo, mag-alarm', 'Yes, ring an alarm')
+                : tr('Oo, paalalahanan ako', 'Yes, remind me'),
+          ),
         ),
         _buildSecond(
           tr('Huwag muna', 'Not now'),
@@ -321,7 +332,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final FamilySettings(:meals, :mealTimes) = widget.settings;
     return [
       TipCard((
-        title: tr('Gusto ninyo ng alarm?', 'Do you want an alarm?'),
+        title: hasAlarm
+            ? tr('Gusto ninyo ng alarm?', 'Do you want an alarm?')
+            : tr('Gusto ninyo ng paalala?', 'Do you want reminders?'),
         body: tr(
           '${lengthLabel(defaultRemindBefore)} bago kumain, para may oras '
               'pang magluto.',
@@ -352,12 +365,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       ),
       const SizedBox(height: 12),
       Text(
-        tr(
-          'Kung magbukas ang settings ng phone, i-on ang alarm at bumalik '
-              'dito. Mapapalitan ang lahat ng ito sa Settings.',
-          'If the phone settings open, turn on the alarm and come back here. '
-              'You can change all of this in Settings.',
-        ),
+        hasAlarm
+            ? tr(
+                'Kung magbukas ang settings ng phone, i-on ang alarm at bumalik '
+                    'dito. Mapapalitan ang lahat ng ito sa Settings.',
+                'If the phone settings open, turn on the alarm and come back '
+                    'here. You can change all of this in Settings.',
+              )
+            : tr(
+                'Mapapalitan ang lahat ng ito sa Settings.',
+                'You can change all of this in Settings.',
+              ),
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,

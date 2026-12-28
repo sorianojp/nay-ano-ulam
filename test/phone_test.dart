@@ -14,11 +14,13 @@ void main() {
   late List<MethodCall> calls;
   late bool onTime;
   late bool fillsScreen;
+  late bool allowed;
 
   setUp(() {
     calls = [];
     onTime = true;
     fillsScreen = true;
+    allowed = false;
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     AndroidFlutterLocalNotificationsPlugin.registerWith();
     for (final channel in [notifications, alarms]) {
@@ -28,6 +30,8 @@ void main() {
           'initialize' => true,
           'canScheduleExactNotifications' => onTime,
           'canFillScreen' => fillsScreen,
+          'checkPermissions' => {'isEnabled': allowed},
+          'requestPermissions' => allowed,
           'getActiveNotifications' => [
             {'id': 9000, 'channelId': 'alarm'},
             {'id': 9, 'channelId': 'paalala'},
@@ -113,5 +117,42 @@ void main() {
     expect(await const Phone().askToAlarm(), isFalse);
     expect(sent('requestExactAlarmsPermission'), hasLength(1));
     expect(sent('requestFullScreenIntentPermission'), hasLength(1));
+  });
+
+  group('on an iPhone', () {
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      IOSFlutterLocalNotificationsPlugin.registerWith();
+    });
+
+    test('every reminder is a normal notification', () async {
+      await send();
+      expect(
+        [for (final call in sent('zonedSchedule')) (call! as Map)['id']],
+        [1, 9],
+      );
+      expect(sent('set'), isEmpty);
+    });
+
+    test('there is nothing to allow for an alarm', () async {
+      expect(await const Phone().canAlarm(), isTrue);
+      expect(await const Phone().askToAlarm(), isTrue);
+      expect(calls, isEmpty);
+    });
+
+    test('the app does not ask for anything when it opens', () async {
+      await send();
+      final asked = sent('initialize').single! as Map;
+      expect(asked['requestAlertPermission'], isFalse);
+      expect(asked['requestSoundPermission'], isFalse);
+    });
+
+    test('knows when notifications are allowed', () async {
+      expect(await const Phone().canRemind(), isFalse);
+      expect(await const Phone().askToRemind(), isFalse);
+      allowed = true;
+      expect(await const Phone().canRemind(), isTrue);
+      expect(await const Phone().askToRemind(), isTrue);
+    });
   });
 }

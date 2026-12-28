@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/phone.dart';
 import '../widgets/bar_title.dart';
 import '../words.dart';
 
-/// Google Play needs this inside the app too. docs/index.html says the same, so
-/// change both together.
+/// The stores need this inside the app too. docs/index.html says the same for
+/// both phones, so change them together.
 List<(String, String)> get _parts => [
   (
     tr('Walang kinokolektang data', 'We do not collect data'),
@@ -35,6 +36,10 @@ List<(String, String)> get _parts => [
           'policy of that app or service then applies.',
     ),
   ),
+  if (hasAlarm) ..._android else ..._iPhone,
+];
+
+List<(String, String)> get _android => [
   (
     tr('Backup ng Android', 'Android backup'),
     tr(
@@ -69,6 +74,46 @@ List<(String, String)> get _parts => [
     tr(
       'Nasa page ng app sa Google Play ang email para sa mga tanong.',
       'The email for questions is on the Google Play page of the app.',
+    ),
+  ),
+];
+
+/// Apple does not allow the names of other phones inside the app.
+List<(String, String)> get _iPhone => [
+  (
+    tr('Backup sa iCloud', 'iCloud backup'),
+    tr(
+      'Kung naka-on ang iCloud Backup sa settings ng iPhone, puwede nitong '
+          'i-save ang laman ng app sa sarili ninyong iCloud. Hindi ito '
+          'nakikita ng gumawa ng app.',
+      'If iCloud Backup is turned on in the iPhone settings, your iPhone may '
+          'save the app data to your own iCloud. The developer cannot see '
+          'it.',
+    ),
+  ),
+  (
+    tr('Mga pahintulot', 'Permissions'),
+    tr(
+      'Notification lang ang hinihingi ng app, para sa paalala bago kumain. '
+          'Puwede itong patayin sa Settings.',
+      'The app asks only to show notifications, to remind you before meals. '
+          'You can turn them off in Settings.',
+    ),
+  ),
+  (
+    tr('Pagbura ng data', 'Deleting your data'),
+    tr(
+      'I-delete ang app sa iPhone. Kayo ang magbubura ng mga backup na kayo '
+          'ang nag-save.',
+      'Delete the app from your iPhone. Delete any backup files you saved '
+          'yourself.',
+    ),
+  ),
+  (
+    tr('May tanong?', 'Questions?'),
+    tr(
+      'Nasa page ng app sa App Store ang email para sa mga tanong.',
+      'The email for questions is on the App Store page of the app.',
     ),
   ),
 ];

@@ -1,20 +1,26 @@
 # iPhone version: step-by-step guide
 
-How to make "Nay, Ano Ulam?" work on iPhone, using a Mac. Written on December 27, 2026.
+How to make "Nay, Ano Ulam?" work on iPhone, using a Mac. Updated on December 28, 2026.
 
 Steps 1 to 6 are free. You pay Apple only at step 7.
 
-**What was checked:** the setup in step 2 was tried on Windows with Flutter 3.50.4. Nothing has run on an iPhone yet, because that needs a Mac.
+**What was checked:** all the parts below were made on Windows with Flutter 3.50.4, and the app's own tests pass there. Nothing has run on a Mac or an iPhone yet, because that needs a Mac.
 
-## What works and what does not
+## What is ready
 
 | Part of the app | On iPhone |
 |---|---|
-| Ideas, plan, vote, report, dishes, backup, dark mode, two languages | Same code. Should work, but test it. |
-| Reminders | Do not work yet. The code sets them up only for Android. |
-| Full-screen meal alarm | Must be made again. The Android one is written in Kotlin. |
-| App icon | Still the Flutter logo. Needs your pot. |
-| Privacy page | Talks about Android and Google Play. Needs new words. |
+| Ideas, plan, vote, report, dishes, backup, dark mode, two languages | Same code as Android. Test it. |
+| Reminders | Made, as normal notifications with a sound. Test them in step 5. |
+| Full-screen meal alarm | Android only. The iPhone app says "paalala" (reminder), not "alarm". |
+| App icon and opening screen | Ready, with the happy pot, for light and dark mode. |
+| App Store screenshots | 5 are ready, 1290 x 2796, in `store/screenshots/ios`. |
+| Privacy page | Ready, with iPhone words, in both languages. |
+| App Store texts | Ready in `store/APP_STORE.md`. |
+
+The iPhone project is already in the `ios` folder. **Do not run `flutter create` again.** The app ID is `com.jps.nayanoulam`, the same as on Android. It cannot change after the first upload to Apple.
+
+The app is made for iPhone only. An iPad can still open it, in a small iPhone-size window. A real iPad version can come later, but it needs its own testing and screenshots.
 
 ## Step 1. Prepare the Mac
 
@@ -29,39 +35,19 @@ flutter doctor
 
 Fix anything marked with a red X under Flutter and Xcode. You can ignore Android here.
 
-## Step 2. Get the project and add the iPhone part
+## Step 2. Get the project
 
-Run these one by one in Terminal:
+The iPhone version is on its own branch, called `ios-version`, so the Android version stays safe. Run these one by one in Terminal:
 
 ```bash
-git clone https://github.com/sorianojp/nay-ano-ulam.git
+git clone -b ios-version https://github.com/sorianojp/nay-ano-ulam.git
 cd nay-ano-ulam
-git checkout -b ios-version
-flutter create --platforms=ios --org com.jps .
-```
-
-The last command makes the `ios` folder. It also adds a sample test that does not belong to this app. Delete it, or the tests will fail:
-
-```bash
-rm test/widget_test.dart
-```
-
-Flutter picks its own app ID and name. Change them to ours, and make the app for iPhone only (an iPad version would need its own screenshots):
-
-```bash
-sed -i '' 's/com\.jps\.nayAnoUlam/com.jps.nayanoulam/g' ios/Runner.xcodeproj/project.pbxproj
-sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2"/TARGETED_DEVICE_FAMILY = 1/g' ios/Runner.xcodeproj/project.pbxproj
-sed -i '' 's/<string>Nay Ano Ulam</<string>Nay, Ano Ulam?</' ios/Runner/Info.plist
-```
-
-The app ID `com.jps.nayanoulam` cannot change after the first upload to Apple.
-
-Check that the app's code is still fine:
-
-```bash
+flutter pub get
 flutter analyze
 flutter test
 ```
+
+All tests must pass, and `flutter analyze` must find no issues.
 
 ## Step 3. Run it in the iPhone simulator
 
@@ -78,7 +64,7 @@ Try every page: Ngayon, Plano, Mga ulam, Report and Settings. Look for:
 - saving a backup, and opening it again
 - sending a vote to a group chat
 
-Reminders will not work yet. That is expected.
+On Xcode 27, the simulator is called Device Hub, so use `open -a DeviceHub`.
 
 ## Step 4. Run it on your own iPhone (free)
 
@@ -91,44 +77,47 @@ open ios/Runner.xcworkspace
 ```
 
 4. Click **Runner**, then **Signing & Capabilities**. Turn on **Automatically manage signing**, and choose your own Apple Account as the team.
-5. Run `flutter run` again, and choose your iPhone.
+5. Run the app with `flutter run --release`, and choose your iPhone. Without `--release`, the app cannot be opened again from the home screen.
 6. If the iPhone says the developer is not trusted, open **Settings > General > VPN & Device Management** and trust your account.
 
 With a free account, the app stops opening after 7 days. Run it again to renew it. **Save a backup in the app first**, in case you have to install it again.
 
 If Xcode says the app ID is not available, use a test one for now, such as `com.jps.nayanoulam.test`. Change it back before step 7.
 
-## Step 5. Make the reminders and alarm work
+## Step 5. Test the reminders
 
-This is the biggest job. All of it starts in `lib/data/phone.dart`.
+1. In Settings, turn on a reminder for a meal, and set the meal time so the reminder comes in a few minutes. The iPhone must ask to allow notifications **only now**, not when the app first opens.
+2. Lock the iPhone and wait. The reminder must show, with a sound.
+3. Try it again with the app open.
+4. Mark the meal as cooked before its reminder. Check that it does the same as on Android.
+5. Say no to notifications, then turn a reminder on again. The app must help you open the iPhone settings.
+6. Close the app fully. The next reminder must still come.
 
-### 5a. Reminders (do this first)
+An iPhone keeps only 64 waiting notifications for each app. This app sets 35 at most (7 days, 4 meals and 1 list reminder each day), so it fits. It adds more each time you open it.
 
-The package `flutter_local_notifications` already supports iPhone. The app only needs the iPhone settings:
+All of this is in `lib/data/phone.dart`, and `hasAlarm` there says which phone can ring an alarm.
 
-- `setReminders`: add `iOS:` to `InitializationSettings`, with `DarwinInitializationSettings`. Set its three permission requests to false, so the app asks at the right time and not when it opens.
-- `setReminders`: add `iOS:` to `NotificationDetails`, with `DarwinNotificationDetails`.
-- `canRemind` and `askToRemind`: use `IOSFlutterLocalNotificationsPlugin` on iPhone.
-- `openNotificationSettings`: use the iPhone version.
-- `_alarms` is an Android-only channel. Do not call it on iPhone.
-- `ios/Runner/AppDelegate.swift`: add the setup line from the package's "iOS setup" section.
-
-An iPhone keeps only 64 waiting notifications for each app. This app sets 35 at most (7 days, 4 meals and 1 list reminder each day), so it fits.
-
-### 5b. Meal alarm (after the reminders work)
+### A real alarm (optional, for a later version)
 
 - **iOS 26 and newer:** Apple has **AlarmKit**, which shows a real alarm. It is written in Swift and needs `NSAlarmKitUsageDescription` in `Info.plist`, or no alarm can be set.
-- **Older iPhones:** no app can open a full-screen alarm. Use a normal notification with a sound.
+- **Older iPhones:** no app can open a full-screen alarm.
 
-You can release the first iPhone version with 5a only. If you do, change the words "alarm" in the app and in the store page, so they match what the app really does.
+## Step 6. Check the pictures and words
 
-## Step 6. Icon and words
+Everything here is made already. Look at it once on the iPhone:
 
-- **Icon:** Apple needs 1024 x 1024, square, with no see-through parts and no rounded corners. `promo/icon-512.png` is too small. The pot is drawn by code in `lib/widgets/pot.dart`, so make a sharp 1024 one from there. Put it in `ios/Runner/Assets.xcassets/AppIcon.appiconset`.
-- **Name:** check that "Nay, Ano Ulam?" is not cut off under the icon on the home screen.
-- **Privacy page in the app:** `lib/settings/privacy_screen.dart` talks about Android backup and Google Play. Add iPhone words (iCloud backup, App Store).
-- **Privacy page on the web:** `docs/index.html` calls it "the Android app". Add the iPhone part. This page is live, so changes show after a push.
+- **Icon and name:** check that "Nay, Ano Ulam?" is not cut off under the icon on the home screen.
+- **Opening screen:** the pot, in light and in dark mode.
+- **First-open pages and Settings:** "paalala" or "reminder", never "alarm".
+- **Privacy page:** iCloud, and no names of other phones. Apple does not allow those in the app or on its store page (guideline 2.3.10).
 - Every new text needs both languages, with `tr(filipino, english)`.
+
+If you change the design, make the pictures again:
+
+```bash
+flutter test tool/ios_pictures_test.dart
+flutter test tool/ios_screenshots_test.dart
+```
 
 ## Step 7. Put it on the App Store (this part costs money)
 
@@ -141,10 +130,11 @@ You can release the first iPhone version with 5a only. If you do, change the wor
 3. Create the app with the ID `com.jps.nayanoulam`. Do this early, because the app name must not be taken.
 4. Set the price, and choose the Philippines only, if you want the same as Google Play.
 5. Fill in the store page:
-   - **Privacy policy link:** https://sorianojp.github.io/nay-ano-ulam/ (after you update it)
+   - **Texts and review notes:** from `store/APP_STORE.md`
+   - **Privacy policy link:** https://sorianojp.github.io/nay-ano-ulam/ (merge `ios-version` into `main` first, see "Save your work")
    - **Support link:** a page where people can contact you
    - **App privacy:** the app collects nothing, so "Data Not Collected"
-   - **Screenshots:** new ones from an iPhone, for example 1320 x 2868. The Android ones in `promo` have the wrong size, and must not be used.
+   - **Screenshots:** the 5 pictures in `store/screenshots/ios`. The Android ones in `promo` must not be used.
 6. Build the file:
 
 ```bash
@@ -164,14 +154,16 @@ The videos in `promo` show an Android phone and end with "Hanapin sa Google Play
 
 ## Save your work
 
-Work on the `ios-version` branch, so the Android version stays safe:
+Stay on the `ios-version` branch while you test:
 
 ```bash
-git add ios lib .metadata analysis_options.yaml pubspec.lock
 git status
-git commit -m "Add the iPhone version"
-git push -u origin ios-version
+git add ios lib test tool store docs IOS_GUIDE.md pubspec.lock
+git commit -m "Fix the iPhone version"
+git push
 ```
+
+**Before you send the app to Apple:** test the Android app once more from this branch. Then ask Claude to merge `ios-version` into `main`, or do it on GitHub. The privacy page on the web follows `main`, and it must have the iPhone words before Apple reads it.
 
 This repo is public. Never add passwords, certificates or `.p8`, `.p12` and `.mobileprovision` files.
 
@@ -180,9 +172,9 @@ This repo is public. Never add passwords, certificates or `.p8`, `.p12` and `.mo
 Open the project folder in Claude Code, and start with this:
 
 ```text
-Read IOS_GUIDE.md. Help me make the iPhone version of this Flutter app.
+Read IOS_GUIDE.md. Help me finish the iPhone version of this Flutter app.
 Do one step at a time, then stop and tell me what to test.
-Start with step 5a. Do not change how the Android version works.
+Start with step 3. Do not change how the Android version works.
 ```
 
 Rules that this app follows:

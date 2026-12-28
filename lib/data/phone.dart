@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:share_plus/share_plus.dart';
@@ -16,6 +17,10 @@ final _reminderTaps = StreamController<void>.broadcast();
 /// The channel in MealAlarms.kt, which rings the alarms.
 const _alarmChannel = 'alarm';
 const _alarms = MethodChannel('nay_ano_ulam/alarms');
+
+/// Only Android can ring an alarm on the whole screen. An iPhone shows every
+/// reminder as a normal notification with a sound.
+bool get hasAlarm => defaultTargetPlatform == TargetPlatform.android;
 
 /// Things the phone does outside the app.
 class Phone {
@@ -48,25 +53,33 @@ class Phone {
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _notifications.resolvePlatformSpecificImplementation();
 
+  /// Null on Android.
+  IOSFlutterLocalNotificationsPlugin? get _iPhone =>
+      _notifications.resolvePlatformSpecificImplementation();
+
   /// Fires when the family taps a reminder while the app is open.
   Stream<void> get reminderTaps => _reminderTaps.stream;
 
   /// False when the phone blocks this app's notifications.
-  Future<bool> canRemind() async =>
-      await _android?.areNotificationsEnabled() ?? false;
+  Future<bool> canRemind() async => hasAlarm
+      ? await _android?.areNotificationsEnabled() ?? false
+      : (await _iPhone?.checkPermissions())?.isEnabled ?? false;
 
   /// Asks to show notifications. After two refusals the phone stops asking and
   /// this is always false.
-  Future<bool> askToRemind() async =>
-      await _android?.requestNotificationsPermission() ?? false;
+  Future<bool> askToRemind() async => hasAlarm
+      ? await _android?.requestNotificationsPermission() ?? false
+      : await _iPhone?.requestPermissions(alert: true, sound: true) ?? false;
 
   Future<bool> _canBeOnTime() async =>
       await _android?.canScheduleExactNotifications() ?? false;
 
   /// False when an alarm may ring late, or cannot open on a locked phone.
+  /// Always true on an iPhone, where there is nothing more to allow.
   Future<bool> canAlarm() async =>
+      !hasAlarm ||
       await _canBeOnTime() &&
-      (await _alarms.invokeMethod<bool>('canFillScreen') ?? false);
+          (await _alarms.invokeMethod<bool>('canFillScreen') ?? false);
 
   /// Opens the phone's own screens for what is not allowed yet.
   Future<bool> askToAlarm() async {
@@ -77,6 +90,7 @@ class Phone {
 
   Future<void> openNotificationSettings() async {
     await _android?.openAppNotificationSettings();
+    await _iPhone?.openAppNotificationSettings();
   }
 
   /// Replaces every reminder that has not been shown yet.
@@ -86,6 +100,12 @@ class Phone {
     await _notifications.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_notification'),
+        // The app asks when the family turns reminders on, not when it opens.
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
       ),
       onDidReceiveNotificationResponse: (_) => _reminderTaps.add(null),
     );
@@ -98,7 +118,7 @@ class Phone {
     }
     final onTime = await _canBeOnTime();
     for (final (:id, :time, :title, :body, :alarm) in reminders) {
-      if (alarm) continue;
+      if (alarm && hasAlarm) continue;
       await _notifications.zonedSchedule(
         id: id,
         title: title,
@@ -109,12 +129,14 @@ class Phone {
             'paalala',
             say('Paalala', 'Reminders'),
           ),
+          iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: onTime
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
+    if (!hasAlarm) return;
     await _alarms.invokeMethod<void>('set', {
       'alarms': [
         for (final (:id, :time, :title, :body, :alarm) in reminders)
