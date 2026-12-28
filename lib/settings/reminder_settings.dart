@@ -163,7 +163,11 @@ class _ReminderSettingsState extends State<ReminderSettings> {
         SwitchListTile(
           secondary: const RowIcon(Glyph.cutlery),
           title: Text(tr('Bago kumain', 'Before meals')),
-          subtitle: Text(tr('Tutunog na parang alarm', 'Rings like an alarm')),
+          subtitle: Text(
+            hasAlarm
+                ? tr('Tutunog na parang alarm', 'Rings like an alarm')
+                : tr('Paalala na may tunog', 'A reminder with a sound'),
+          ),
           value: remindBefore != null,
           onChanged: (on) => on
               ? _turnOn(
