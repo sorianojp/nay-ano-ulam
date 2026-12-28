@@ -4,7 +4,9 @@ How to make "Nay, Ano Ulam?" work on iPhone, using a Mac. Updated on December 28
 
 Steps 1 to 6 are free. You pay Apple only at step 7.
 
-**What was checked:** all the parts below were made on Windows with Flutter 3.50.4, and the app's own tests pass there. Nothing has run on a Mac or an iPhone yet, because that needs a Mac.
+**What was checked:** all the parts below were made on Windows with Flutter 3.50.4, and the app's own tests pass there. On December 28, 2026, GitHub's Mac built the app for a real iPhone (without signing) and opened it in the iPhone simulator, and it stayed open. Nobody has used it on a real iPhone yet, so reminders and every page still need your test.
+
+GitHub does this again after each push that changes the app. See the **Actions** page of the project on GitHub.
 
 ## What is ready
 
