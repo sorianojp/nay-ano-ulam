@@ -125,26 +125,25 @@ flutter test tool/ios_screenshots_test.dart
 
 **Cost:** the Apple Developer Program is 99 US dollars every year. If you stop paying, the app leaves the App Store.
 
-**Apple's share:** 30% of each sale, or 15% if you join the free App Store Small Business Program. Join it before you start selling.
+**Price:** the app is free, the same as on Google Play. Then Apple takes nothing, and you do not need the **Paid Apps** agreement, or bank and tax details.
 
 1. Join at https://developer.apple.com/programs/
-2. In App Store Connect, accept the **Paid Apps** agreement, and add your bank and tax details. You need this to sell the app, even at ₱49.
-3. Create the app with the ID `com.jps.nayanoulam`. Do this early, because the app name must not be taken.
-4. Set the price, and choose the Philippines only, if you want the same as Google Play.
-5. Fill in the store page:
+2. In App Store Connect, create the app with the ID `com.jps.nayanoulam`. Do this early, because the app name must not be taken.
+3. Set the price to **free**, and choose the countries. Check which ones you have on Google Play, if you want the same.
+4. Fill in the store page:
    - **Texts and review notes:** from `store/APP_STORE.md`
    - **Privacy policy link:** https://sorianojp.github.io/nay-ano-ulam/ (merge `ios-version` into `main` first, see "Save your work")
    - **Support link:** a page where people can contact you
    - **App privacy:** the app collects nothing, so "Data Not Collected"
    - **Screenshots:** the 5 pictures in `store/screenshots/ios`. The Android ones in `promo` must not be used.
-6. Build the file:
+5. Build the file:
 
 ```bash
 flutter build ipa
 ```
 
-7. Upload it with Apple's free **Transporter** app.
-8. Test it with **TestFlight** on a real iPhone, then send it for review.
+6. Upload it with Apple's free **Transporter** app.
+7. Test it with **TestFlight** on a real iPhone, then send it for review.
 
 For each new upload, raise the number after the `+` in `pubspec.yaml`.
 
@@ -195,7 +194,6 @@ Rules that this app follows:
 - Releasing with Flutter: https://docs.flutter.dev/deployment/ios
 - Xcode rules for uploads: https://developer.apple.com/support/upcoming-requirements/
 - Developer Program: https://developer.apple.com/programs/whats-included/
-- Small Business Program: https://developer.apple.com/app-store/small-business-program/
 - Screenshot sizes: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/
 - AlarmKit: https://developer.apple.com/documentation/alarmkit/scheduling-an-alarm-with-alarmkit
 
