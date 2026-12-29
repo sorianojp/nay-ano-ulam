@@ -21,8 +21,10 @@ import 'package:nay_ano_ulam/vote/vote_screen.dart';
 
 import 'plain_png.dart';
 
-// The large iPhones in the App Store.
+// The App Store asks for large and medium iPhones. All parts are drawn for the
+// large size, then made smaller for the medium one.
 const _size = Size(1290, 2796);
+const _sizes = {'ios': _size, 'ios-medium': Size(1206, 2622)};
 const _screen = Rect.fromLTWH(126, 540, 1038, 2136);
 const _scale = 1038 / 393;
 
@@ -95,10 +97,12 @@ void main() {
       final layer = view.layer! as OffsetLayer;
       await tester.runAsync(() async {
         final app = await layer.toImage(Offset.zero & _screen.size);
-        await writePlainPng(
-          'store/screenshots/ios/$name.png',
-          await _frame(app, title, subtitle),
-        );
+        for (final MapEntry(key: folder, value: size) in _sizes.entries) {
+          await writePlainPng(
+            'store/screenshots/$folder/$name.png',
+            await _frame(app, title, subtitle, size),
+          );
+        }
       });
     }
 
@@ -150,10 +154,16 @@ void main() {
 
 /// Puts the app in a plain phone, below a title. The same look as the pictures
 /// in `promo`.
-Future<ui.Image> _frame(ui.Image app, String title, String subtitle) {
+Future<ui.Image> _frame(
+  ui.Image app,
+  String title,
+  String subtitle,
+  Size size,
+) {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)
-    ..drawRect(Offset.zero & _size, Paint()..color = leafGreen);
+    ..drawRect(Offset.zero & size, Paint()..color = leafGreen)
+    ..scale(size.width / _size.width);
 
   void text(String words, double top, double size, FontWeight weight) {
     TextPainter(
@@ -180,9 +190,13 @@ Future<ui.Image> _frame(ui.Image app, String title, String subtitle) {
   canvas
     ..drawRRect(inside.inflate(18), Paint()..color = const Color(0xFF1B3D22))
     ..clipRRect(inside)
-    ..drawImage(app, _screen.topLeft, Paint());
+    ..drawImage(
+      app,
+      _screen.topLeft,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
   return recorder.endRecording().toImage(
-    _size.width.round(),
-    _size.height.round(),
+    size.width.round(),
+    size.height.round(),
   );
 }
